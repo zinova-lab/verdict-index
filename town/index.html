@@ -600,6 +600,11 @@ p,dd,li,.cdsc{text-wrap:pretty}
 /* b28 戻るボタン */
 .snav .sback{position:sticky;left:0;z-index:1;background:var(--panel);box-shadow:8px 0 10px -6px rgba(11,16,32,.28)}
 #pcback{display:none}
+/* b29 戻るボタンを塗る。いまいる場所の行はPCだけ */
+:root{--bk-bg:#0B1020;--bk-ink:#FFFFFF}
+:root[data-theme="night"]{--bk-bg:#E6EBF5;--bk-ink:#0B1020}
+.tolist,#v-shop .snav .sback{background:var(--bk-bg);color:var(--bk-ink);border-color:var(--bk-bg)}
+.crumb{display:none}
 /* b26 明るい色のとき：箱に薄い影 */
 :root:not([data-theme="night"]) .card,:root:not([data-theme="night"]) .nb,:root:not([data-theme="night"]) .rk,:root:not([data-theme="night"]) .sh,:root:not([data-theme="night"]) .ss,:root:not([data-theme="night"]) .sact,:root:not([data-theme="night"]) #pcside{box-shadow:0 1px 2px rgba(11,16,32,.06),0 6px 16px rgba(11,16,32,.07)}
 :root:not([data-theme="night"]) .card.sel,:root:not([data-theme="night"]) .rk.sel{box-shadow:0 0 0 1px var(--accent),0 6px 16px rgba(11,16,32,.07)}
@@ -644,13 +649,16 @@ body.shop-open .ft,body[data-view="list"] .ft,body[data-view="news"] .ft,body[da
 #v-shop>*{grid-column:1;margin-bottom:16px;min-width:0}
 #v-shop>.back{justify-self:start}
 #v-shop>.shx{border-bottom:1px solid var(--line);border-radius:16px;padding-bottom:16px;margin-bottom:16px}
-#v-shop>.sact{grid-column:2;grid-row:1 / span 41;position:sticky;top:84px;border-top:1px solid var(--line);border-radius:16px;padding:16px;margin:0}
+#v-shop>.sact{grid-column:2;grid-row:2 / span 41;position:sticky;top:84px;border-top:1px solid var(--line);border-radius:16px;padding:16px;margin:0}
 #v-shop>.sact .links,#v-shop>.sact .act{flex-direction:column;flex-wrap:nowrap}
 #v-shop>.sact .links a,#v-shop>.sact .act .use{flex:none;width:100%}
 .snav{top:68px}
 .snav .sback,.back.bl{display:none}
 body.shop-open #pcback,body[data-view="list"] #pcback,body[data-view="news"] #pcback,body[data-view="hist"] #pcback{display:block}
 body.shop-open #tolist{display:none}
+#v-shop>.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-bottom:10px;font-size:13px;font-weight:700;color:var(--sub)}
+.crumb .cr{min-height:32px;padding:0 2px;border:0;background:none;font:inherit;color:var(--link);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.crumb b{color:var(--ink)}
 .ss{scroll-margin-top:140px}
 }
 /* b27 PCの幅：一覧のカードを横長の1列に */
@@ -849,6 +857,10 @@ function pbText(p){if(!p)return '';var i=p[0],a=p[1],nz=function(t){return t.rep
 var PN={};
 var LK={w:'ウェブで開く',o:'公式の案内を見る',i:'App Storeで見る',a:'Google Playで見る'};
 function gs(d){return d.c}
+/* いまいる場所の行の、まん中に出す種類。左の「種類から探す」のボタンのうち、このAIが当たるものから選ぶ */
+function crumbChip(d){var h=hay(d),a=all('#chips .chip').filter(function(c){return c.dataset.q&&h.indexOf(c.dataset.q.toLowerCase())>-1});if(!a.length)return null;
+var f=function(t){t=String(t||'');for(var i=0;i<a.length;i++)if(t.indexOf(a[i].dataset.q)>-1)return a[i];return null};
+var c=f(d.c)||f(d.d)||a[0];return [c.dataset.q,c.textContent]}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function linkHtml(d){return (d.ln||[]).map(function(l){return '<a'+(l[0]==='i'||l[0]==='a'?' class="st"':'')+' href="'+esc(l[1])+'" target="_blank" rel="noopener noreferrer">'+LK[l[0]]+(l[2]?'<small>'+esc(l[2]).replace(/\./g,'.<wbr>')+'</small>':'')+'</a>'}).join('')}
 var DC={'話し相手':["#E8C39A", "#B98A55", "#7A5A34"],'プログラミング':["#7FE8D6", "#22A893", "#166B5E"],'暮らし':["#D4F08A", "#9CC53A", "#5F7D1F"],'動画・音楽':['#FF9C9C','#E05555','#963030'],'資料・ノート・翻訳':['#9DB8FF','#4F74E0','#2F4AA6'],'相談する':['#7FE3FF','#2FA8D6','#1B6E96'],'調べる':['#FFD98A','#E0A030','#96681A'],'任せる':['#8CF5B8','#35B978','#1F7A50'],'画像・デザイン':['#FF9AD5','#D6539F','#8F2F6B'],'議事録':['#C4A8FF','#8B63E6','#5A3DA6'],'語学':['#FFB38A','#E06A3A','#96401E']};
@@ -896,6 +908,8 @@ function shopHtml(id){
 var d=D[id],p=d.pg,on=mine.indexOf(id)>-1,h='';
 var li=function(a,f){return a.map(f).join('')};
 var bk=({map:'マップ',list:'マイリスト',news:'更新情報',hist:'履歴'}[view]||'一覧');
+var ck=crumbChip(d);
+h+='<nav class="crumb" aria-label="いまいる場所"><button type="button" class="cr" data-cr="">一覧</button>'+(ck?'<span aria-hidden="true">›</span><button type="button" class="cr" data-cr="'+esc(ck[0])+'">'+esc(ck[1])+'</button>':'')+'<span aria-hidden="true">›</span><b aria-current="page">'+esc(d.n)+'</b></nav>';
 h+='<button type="button" class="back'+(bk==='一覧'?' bl':'')+'" id="s-back">← '+bk+'に戻る</button>';
 h+='<div class="sh shx"><p class="k">'+esc(gs(d))+'</p><h2>'+esc(d.n)+'</h2><p class="lead">'+esc(p.lead)+'</p>';
 h+='<div class="stat">'+li(p.stats,function(x){return '<div><b>'+esc(x[1]==='口コミ'&&(RV[id]||[]).length?RV[id].length+'件':x[0])+'</b><span>'+esc(x[1])+'</span></div>'})+'</div>';
@@ -1225,7 +1239,7 @@ var top=document.createElement('div');top.className='topbar';var qe=$('q');qe.se
 var stage=document.createElement('div');stage.className='stage';stage.id='stage';
 var sheet=document.createElement('div');sheet.className='sheet';sheet.id='sheet';
 sheet.innerHTML='<button type="button" class="grab" id="grab"><span></span><small id="grabt">マップを大きく見る</small></button>';
-var tl=document.createElement('button');tl.type='button';tl.id='tolist';tl.className='tolist';tl.textContent='一覧にもどす';tl.hidden=true;top.appendChild(tl);tl.addEventListener('click',function(){go('search');window.scrollTo(0,0)});
+var tl=document.createElement('button');tl.type='button';tl.id='tolist';tl.className='tolist';tl.textContent='← 一覧にもどす';tl.hidden=true;top.insertBefore(tl,top.firstChild);tl.addEventListener('click',function(){go('search');window.scrollTo(0,0)});
 wrap.insertBefore(top,find);wrap.insertBefore(stage,find);wrap.insertBefore(sheet,find);
 stage.appendChild($('v-map'));$('chips').classList.add('cats');stage.appendChild($('chips'));
 var pk=document.createElement('div');pk.id='peek';pk.hidden=true;stage.appendChild(pk);
@@ -1320,10 +1334,15 @@ if(b.classList.contains('shop-open')||v==='list'||v==='news'||v==='hist'){var t=
 /* b28 戻るボタン：PCは上の帯の「一覧にもどす」、スマホは貼りつく列の先頭の「← 一覧」 */
 (function(){
 var top=document.querySelector('.topbar');
-if(top&&!document.getElementById('pcback')){var b=document.createElement('button');b.type='button';b.id='pcback';b.className='tolist';b.textContent='一覧にもどす';top.appendChild(b);
+if(top&&!document.getElementById('pcback')){var b=document.createElement('button');b.type='button';b.id='pcback';b.className='tolist';b.textContent='← 一覧にもどす';top.insertBefore(b,top.firstChild);
 b.addEventListener('click',function(){var t=document.querySelector('.tab[data-v="search"]');if(t)t.click();window.scrollTo(0,0)})}
 var shop=document.getElementById('v-shop');
-if(shop)shop.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.sback');if(!c)return;var k=document.getElementById('s-back');if(k)k.click()});
+if(shop)shop.addEventListener('click',function(e){
+var r=e.target.closest&&e.target.closest('.cr');
+if(r){var v=r.getAttribute('data-cr')||'',t=document.querySelector('.tab[data-v="search"]');if(t)t.click();
+var cs=document.querySelectorAll('#chips .chip');for(var i=0;i<cs.length;i++)if((cs[i].getAttribute('data-q')||'')===v){cs[i].click();break}
+window.scrollTo(0,0);return}
+var c=e.target.closest&&e.target.closest('.sback');if(!c)return;var k=document.getElementById('s-back');if(k)k.click()});
 })();
 </script>
 </body>
