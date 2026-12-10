@@ -646,6 +646,18 @@ body.shop-open .ft,body[data-view="list"] .ft,body[data-view="news"] .ft,body[da
 .snav{top:68px}
 .ss{scroll-margin-top:140px}
 }
+/* b27 PCの幅：一覧のカードを横長の1列に */
+@media (min-width:1200px){
+#list{grid-template-columns:1fr}
+#list .card .cbody{display:grid;grid-template-columns:minmax(0,1fr) 204px;column-gap:16px;row-gap:6px;align-items:start}
+#list .card .cbody>*{grid-column:1;min-width:0}
+#list .card .ch{padding-right:0}
+#list .card .tiles{grid-column:2;grid-row:1 / span 7;grid-template-columns:1fr;gap:6px;margin-top:58px;align-self:start}
+#list .card .tl{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:6px 10px}
+#list .card .tl i{flex:none}
+#list .card .tl b{text-align:right}
+#list .card .cgo{margin-top:4px}
+}
 </style>
 <script>
 (function(){
