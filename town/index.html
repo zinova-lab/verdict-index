@@ -423,6 +423,7 @@ body.down #v-map.tiny .dl .lf{display:none}body.down #v-map.tiny .dl .ls{display
 <p>リンク先は、公式の案内やストアの掲載で確かめたものだけを載せています。ストアのリンクは、2026年12月5日にページを開き、アプリ名と配信元を確かめました。</p>
 <p>この試作はClaudeで作っています。Claudeも、ほかと同じ規則で載せています。</p>
 <p>運営：ZinovaCreation（VERDICT）。連絡先：<a href="mailto:hello@getverdict.fyi">hello@getverdict.fyi</a></p>
+<p>このページは、アクセス数と表示の速さを知るために、Cloudflareのアクセス計測（Web Analytics）を使っています。Cloudflareの説明では、Cookieなどで端末に情報を残さず、個人を見分けることもしません（<a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflareの説明。英語</a>）。</p>
 <p>マップの見方：高くて色の濃い建物は利用の調査データがあるAI、低くて色の薄い建物はまだ数字がないAI、黄色い印はあなたが「使ってる」を押したAIです。高さは2段階だけで、人気の順位ではありません。</p>
 <p><button type="button" class="chip" id="theme">色：明るい（押すと夜）</button></p>
 </footer>
@@ -596,6 +597,9 @@ p,dd,li,.cdsc{text-wrap:pretty}
 .sact{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:10px 16px 16px;display:flex;flex-direction:column;gap:10px}
 .sact .sm{margin:0}
 #pcside{display:none}
+/* b28 戻るボタン */
+.snav .sback{position:sticky;left:0;z-index:1;background:var(--panel);box-shadow:8px 0 10px -6px rgba(11,16,32,.28)}
+#pcback{display:none}
 /* b26 明るい色のとき：箱に薄い影 */
 :root:not([data-theme="night"]) .card,:root:not([data-theme="night"]) .nb,:root:not([data-theme="night"]) .rk,:root:not([data-theme="night"]) .sh,:root:not([data-theme="night"]) .ss,:root:not([data-theme="night"]) .sact,:root:not([data-theme="night"]) #pcside{box-shadow:0 1px 2px rgba(11,16,32,.06),0 6px 16px rgba(11,16,32,.07)}
 :root:not([data-theme="night"]) .card.sel,:root:not([data-theme="night"]) .rk.sel{box-shadow:0 0 0 1px var(--accent),0 6px 16px rgba(11,16,32,.07)}
@@ -644,6 +648,9 @@ body.shop-open .ft,body[data-view="list"] .ft,body[data-view="news"] .ft,body[da
 #v-shop>.sact .links,#v-shop>.sact .act{flex-direction:column;flex-wrap:nowrap}
 #v-shop>.sact .links a,#v-shop>.sact .act .use{flex:none;width:100%}
 .snav{top:68px}
+.snav .sback,.back.bl{display:none}
+body.shop-open #pcback,body[data-view="list"] #pcback,body[data-view="news"] #pcback,body[data-view="hist"] #pcback{display:block}
+body.shop-open #tolist{display:none}
 .ss{scroll-margin-top:140px}
 }
 /* b27 PCの幅：一覧のカードを横長の1列に */
@@ -888,14 +895,15 @@ var shop=null;
 function shopHtml(id){
 var d=D[id],p=d.pg,on=mine.indexOf(id)>-1,h='';
 var li=function(a,f){return a.map(f).join('')};
-h+='<button type="button" class="back" id="s-back">← '+({map:'マップ',list:'マイリスト',news:'更新情報',hist:'履歴'}[view]||'一覧')+'に戻る</button>';
+var bk=({map:'マップ',list:'マイリスト',news:'更新情報',hist:'履歴'}[view]||'一覧');
+h+='<button type="button" class="back'+(bk==='一覧'?' bl':'')+'" id="s-back">← '+bk+'に戻る</button>';
 h+='<div class="sh shx"><p class="k">'+esc(gs(d))+'</p><h2>'+esc(d.n)+'</h2><p class="lead">'+esc(p.lead)+'</p>';
 h+='<div class="stat">'+li(p.stats,function(x){return '<div><b>'+esc(x[1]==='口コミ'&&(RV[id]||[]).length?RV[id].length+'件':x[0])+'</b><span>'+esc(x[1])+'</span></div>'})+'</div>';
 h+='</div><aside class="sact" aria-label="開く・マイリストに入れる"><div class="links">'+linkHtml(d)+'</div>';
 var pt=pbText(d.pb);if(pt)h+='<p class="sm">'+esc(pt)+'</p>';
 var kp=keep.indexOf(id)>-1,kb=function(i){return '<button type="button" class="use" id="'+i+'" aria-pressed="'+(kp?'true':'false')+'">'+(kp?'気になる（入れた）':'気になる')+'</button>'};
 h+='<div class="act"><button type="button" class="use" id="s-use" aria-pressed="'+(on?'true':'false')+'">'+(on?'使ってる（押した）':'使ってる')+'</button>'+kb('s-keep')+'</div></aside>';
-h+='<div class="snav" role="group" aria-label="このページの中を移動">'+li([['s-menu','できること'],['s-price','料金'],['s-cond','使える条件']].concat((AT[id]||[]).length?[['s-test','AIテスト']]:[]).concat([['s-rev','口コミ'],['s-news','最近の変更'],['s-info','基本情報']]),function(x){return '<button type="button" class="chip" data-to="'+x[0]+'">'+x[1]+'</button>'})+'</div>';
+h+='<div class="snav" role="group" aria-label="このページの中を移動"><button type="button" class="chip sback" aria-label="'+bk+'に戻る">← '+bk+'</button>'+li([['s-menu','できること'],['s-price','料金'],['s-cond','使える条件']].concat((AT[id]||[]).length?[['s-test','AIテスト']]:[]).concat([['s-rev','口コミ'],['s-news','最近の変更'],['s-info','基本情報']]),function(x){return '<button type="button" class="chip" data-to="'+x[0]+'">'+x[1]+'</button>'})+'</div>';
 h+='<section class="ss" id="s-menu"><h3>できること</h3><ul class="menu">'+li(p.menu,function(x){return '<li><div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div><em>'+esc(x[2])+'</em></li>'})+'</ul><p class="sm">'+esc(p.menuNote)+'</p></section>';
 var pr=p.price,en=pr.entry;
 h+='<section class="ss" id="s-price"><h3>料金</h3><ul class="plans">';
@@ -1306,6 +1314,16 @@ var q=g('q');if(q)q.addEventListener('input',function(){
 if(!mq.matches)return;var b=document.body,v=b.dataset.view;
 if(b.classList.contains('shop-open')||v==='list'||v==='news'||v==='hist'){var t=document.querySelector('.tab[data-v="search"]');if(t)t.click();q.focus()}
 });
+})();
+</script>
+<script>
+/* b28 戻るボタン：PCは上の帯の「一覧にもどす」、スマホは貼りつく列の先頭の「← 一覧」 */
+(function(){
+var top=document.querySelector('.topbar');
+if(top&&!document.getElementById('pcback')){var b=document.createElement('button');b.type='button';b.id='pcback';b.className='tolist';b.textContent='一覧にもどす';top.appendChild(b);
+b.addEventListener('click',function(){var t=document.querySelector('.tab[data-v="search"]');if(t)t.click();window.scrollTo(0,0)})}
+var shop=document.getElementById('v-shop');
+if(shop)shop.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.sback');if(!c)return;var k=document.getElementById('s-back');if(k)k.click()});
 })();
 </script>
 </body>
