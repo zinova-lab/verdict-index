@@ -627,7 +627,9 @@ body.down .stage{grid-column:2 / 4;height:calc(100vh - 100px)}
 #v-map{padding-top:58px}
 .maphint{top:10px}
 #v-shop,#v-x{grid-row:1}
-.ft{grid-row:2}
+.ft{grid-column:2;grid-row:2;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
+body.shop-open .ft,body[data-view="list"] .ft,body[data-view="news"] .ft,body[data-view="hist"] .ft{grid-column:1 / -1;width:100%;max-width:1060px;margin-left:auto;margin-right:auto}
+.tomap{display:none}
 /* くわしいページ：2列。右の箱は付いてくる */
 #v-shop{max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:20px;row-gap:0;align-items:start}
 #v-shop>*{grid-column:1;margin-bottom:16px;min-width:0}
