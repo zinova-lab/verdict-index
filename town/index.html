@@ -590,6 +590,56 @@ p,dd,li,.cdsc{text-wrap:pretty}
 <button type="button" class="tab" data-v="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9.5h8M8 13h8M8 16h5"/></svg><span>更新情報</span></button>
 <button type="button" class="tab" data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg><span>履歴</span></button>
 </nav>
+<style>
+/* b24 くわしいページ：2つに分けた箱を、スマホではこれまでどおり1つの箱に見せる */
+.shx{border-bottom:0;border-radius:16px 16px 0 0;padding-bottom:0;margin-bottom:-16px}
+.sact{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:10px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.sact .sm{margin:0}
+#pcside{display:none}
+/* b24 PCの幅 */
+@media (min-width:1100px){
+body{padding:0 16px 40px}
+body.down:not(.shop-open){padding-bottom:40px}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:68px;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.wrap{max-width:1280px;padding-top:84px;display:grid;grid-template-columns:210px minmax(0,1fr) 400px;column-gap:20px;row-gap:16px;align-items:start}
+.wrap>*{grid-column:1 / -1;min-width:0}
+.hd,body.down:not(.shop-open) .hd{display:flex;position:fixed;top:0;left:max(16px,calc(50% - 640px));width:250px;height:68px;z-index:6;align-items:center}
+.hd h1{font-size:20px}
+.hd h1{line-height:1.2}
+.hd p{font-size:11px;line-height:1.35;white-space:normal;word-break:keep-all}
+.hd .nolog{display:none}
+.topbar,body.shop-open .topbar,body[data-view="list"] .topbar,body[data-view="news"] .topbar,body[data-view="hist"] .topbar{display:flex;position:fixed;top:0;left:calc(max(16px,50% - 640px) + 266px);right:calc(max(16px,50% - 640px) + 376px);height:68px;margin:0;padding:10px 0;background:none;z-index:6}
+.tabs{top:8px;bottom:auto;left:auto;right:max(16px,calc(50% - 640px));transform:none;width:auto;padding:0;gap:2px;border:0;background:none;box-shadow:none;z-index:6}
+.tab{flex:none;min-width:70px;min-height:52px;padding:4px 6px;border-radius:12px}
+#pcside{grid-column:1;grid-row:1;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;display:flex;flex-direction:column;gap:6px;padding:14px 12px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+body.shop-open #pcside,body[data-view="list"] #pcside,body[data-view="news"] #pcside,body[data-view="hist"] #pcside{display:none}
+#pcside h2{margin:4px 2px 2px;font:900 13px/1.4 var(--display);color:var(--sub)}
+#pcside h2+.chips{margin-bottom:8px}
+#pcside .chips{position:static;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:3px;margin:0;padding:0;overflow:visible}
+#pcside .chip{flex:none;min-height:34px;padding:3px 12px;border-radius:10px;text-align:left;border:1px solid var(--line);background:var(--field);color:var(--ink);box-shadow:none;font-size:14px;line-height:1.35}
+#pcside .chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#pcside .ul{align-self:flex-start;margin:4px 2px 2px;font:900 13px/1.4 var(--display);color:var(--sub)}
+.sheet,body[data-view="mine"] .sheet{grid-column:2;grid-row:1;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;min-height:0}
+.grab{display:none}
+.cbar{border-top:0;padding-top:0}
+.stage{grid-column:3;grid-row:1;top:84px;height:min(calc(100vh - 100px),620px);min-height:0}
+body.down .stage{grid-column:2 / 4;height:calc(100vh - 100px)}
+#v-map{padding-top:58px}
+.maphint{top:10px}
+#v-shop,#v-x{grid-row:1}
+.ft{grid-row:2}
+/* くわしいページ：2列。右の箱は付いてくる */
+#v-shop{max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:20px;row-gap:0;align-items:start}
+#v-shop>*{grid-column:1;margin-bottom:16px;min-width:0}
+#v-shop>.back{justify-self:start}
+#v-shop>.shx{border-bottom:1px solid var(--line);border-radius:16px;padding-bottom:16px;margin-bottom:16px}
+#v-shop>.sact{grid-column:2;grid-row:2 / span 40;position:sticky;top:84px;border-top:1px solid var(--line);border-radius:16px;padding:16px;margin:0}
+#v-shop>.sact .links,#v-shop>.sact .act{flex-direction:column;flex-wrap:nowrap}
+#v-shop>.sact .links a,#v-shop>.sact .act .use{flex:none;width:100%}
+.snav{top:68px}
+.ss{scroll-margin-top:140px}
+}
+</style>
 <script>
 (function(){
 var D={
@@ -820,12 +870,12 @@ function shopHtml(id){
 var d=D[id],p=d.pg,on=mine.indexOf(id)>-1,h='';
 var li=function(a,f){return a.map(f).join('')};
 h+='<button type="button" class="back" id="s-back">← '+({map:'マップ',list:'マイリスト',news:'更新情報',hist:'履歴'}[view]||'一覧')+'に戻る</button>';
-h+='<div class="sh"><p class="k">'+esc(gs(d))+'</p><h2>'+esc(d.n)+'</h2><p class="lead">'+esc(p.lead)+'</p>';
+h+='<div class="sh shx"><p class="k">'+esc(gs(d))+'</p><h2>'+esc(d.n)+'</h2><p class="lead">'+esc(p.lead)+'</p>';
 h+='<div class="stat">'+li(p.stats,function(x){return '<div><b>'+esc(x[1]==='口コミ'&&(RV[id]||[]).length?RV[id].length+'件':x[0])+'</b><span>'+esc(x[1])+'</span></div>'})+'</div>';
-h+='<div class="links">'+linkHtml(d)+'</div>';
+h+='</div><aside class="sact" aria-label="開く・マイリストに入れる"><div class="links">'+linkHtml(d)+'</div>';
 var pt=pbText(d.pb);if(pt)h+='<p class="sm">'+esc(pt)+'</p>';
 var kp=keep.indexOf(id)>-1,kb=function(i){return '<button type="button" class="use" id="'+i+'" aria-pressed="'+(kp?'true':'false')+'">'+(kp?'気になる（入れた）':'気になる')+'</button>'};
-h+='<div class="act"><button type="button" class="use" id="s-use" aria-pressed="'+(on?'true':'false')+'">'+(on?'使ってる（押した）':'使ってる')+'</button>'+kb('s-keep')+'</div></div>';
+h+='<div class="act"><button type="button" class="use" id="s-use" aria-pressed="'+(on?'true':'false')+'">'+(on?'使ってる（押した）':'使ってる')+'</button>'+kb('s-keep')+'</div></aside>';
 h+='<div class="snav" role="group" aria-label="このページの中を移動">'+li([['s-menu','できること'],['s-price','料金'],['s-cond','使える条件']].concat((AT[id]||[]).length?[['s-test','AIテスト']]:[]).concat([['s-rev','口コミ'],['s-news','最近の変更'],['s-info','基本情報']]),function(x){return '<button type="button" class="chip" data-to="'+x[0]+'">'+x[1]+'</button>'})+'</div>';
 h+='<section class="ss" id="s-menu"><h3>できること</h3><ul class="menu">'+li(p.menu,function(x){return '<li><div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div><em>'+esc(x[2])+'</em></li>'})+'</ul><p class="sm">'+esc(p.menuNote)+'</p></section>';
 var pr=p.price,en=pr.entry;
@@ -1207,6 +1257,36 @@ $('theme').addEventListener('click',function(){setTheme(document.documentElement
 })();
 window.addEventListener('hashchange',function(){var v=(location.hash||'').slice(1);if(v.indexOf('shop-')===0){if(shop!==v.slice(5))openShop(v.slice(5));return}if(v&&(v!==view||shop))setView(v)});
 var h0=(location.hash||'').slice(1);if(h0.indexOf('shop-')===0){setView('search');show('chatgpt',false);openShop(h0.slice(5))}else{setView(h0);show('chatgpt',false)}
+})();
+</script>
+<script>
+/* b24 PCの幅のとき：種類・条件・用事を左の列へ移す。狭くなったら元に戻す */
+(function(){
+var mq=window.matchMedia('(min-width:1100px)'),side=null,homes=[];
+function g(id){return document.getElementById(id)}
+function hd(t){var e=document.createElement('h2');e.textContent=t;return e}
+function apply(){
+if(mq.matches){
+if(side)return;var sheet=g('sheet');if(!sheet||!g('chips')||!g('conds')||!g('uses'))return;
+side=document.createElement('aside');side.id='pcside';side.setAttribute('aria-label','絞り込み');
+['chips','conds','uses'].forEach(function(id){var el=g(id);homes.push([el,el.parentNode,el.nextSibling])});
+side.appendChild(hd('種類から探す'));side.appendChild(g('chips'));
+side.appendChild(hd('条件で絞り込む'));side.appendChild(g('conds'));
+side.appendChild(g('uses'));
+sheet.parentNode.insertBefore(side,sheet);
+}else if(side){
+homes.slice().reverse().forEach(function(x){x[1].insertBefore(x[0],x[2]&&x[2].parentNode===x[1]?x[2]:null)});
+homes=[];side.parentNode.removeChild(side);side=null;
+}
+try{window.dispatchEvent(new Event('resize'))}catch(e){}
+}
+apply();
+if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply);
+/* PCでは探す欄がどの画面にも出ている。くわしいページなどで打ちはじめたら、一覧に戻す */
+var q=g('q');if(q)q.addEventListener('input',function(){
+if(!mq.matches)return;var b=document.body,v=b.dataset.view;
+if(b.classList.contains('shop-open')||v==='list'||v==='news'||v==='hist'){var t=document.querySelector('.tab[data-v="search"]');if(t)t.click();q.focus()}
+});
 })();
 </script>
 </body>
