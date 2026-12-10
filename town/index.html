@@ -16,8 +16,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F3F5FA">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231D3FD1'/%3E%3Crect x='14' y='30' width='10' height='20' fill='%23fff'/%3E%3Crect x='27' y='18' width='10' height='32' fill='%23FFD43B'/%3E%3Crect x='40' y='26' width='10' height='24' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#E6EBF5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1020'/%3E%3Crect x='14' y='30' width='10' height='20' fill='%23fff'/%3E%3Crect x='27' y='18' width='10' height='32' fill='%23F08A24'/%3E%3Crect x='40' y='26' width='10' height='24' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#0B1020;--dot:rgba(255,255,255,.07);--panel:#131C38;--line:#2C3A66;--ink:#FFFFFF;--sub:#A9B6D3;--accent:#7FE3FF;--on-accent:#0B1020;--link:#7FE3FF;--you:#FFE066;--ring:#0B1020;--plate:#131C38;--grid:rgba(140,210,255,.3);--chip-bg:rgba(11,16,32,.92);--chip-ink:#FFFFFF;--glow:rgba(120,200,255,.22);--ghost:.38;--field:#0B1020;--gw:1px;--bgimg:radial-gradient(var(--dot) 1px,transparent 1px) 0 0/24px 24px;--display:'Hiragino Sans','Yu Gothic',sans-serif;--body:'Hiragino Sans','Yu Gothic',sans-serif;color-scheme:dark}
 /* 配置：最初の画面は検索と一覧。下のタブで「街」に切り替える。右（狭い画面では下から）に店のページ。配色は夜で統一 */
@@ -430,7 +430,7 @@ body.down #v-map.tiny .dl .lf{display:none}body.down #v-map.tiny .dl .ls{display
 </div>
 <style>
 /* 2026-12-07 骨組み：上に街（夜）、下から一覧（明るい面）。ボタンは濃い縁で見分けやすく */
-:root{--bg:#F3F5FA;--dot:rgba(11,16,32,.06);--panel:#FFFFFF;--line:#C5CEE2;--ink:#0B1020;--sub:#47556F;--accent:#1D3FD1;--on-accent:#FFFFFF;--link:#1D3FD1;--you:#FFD43B;--field:#FFFFFF;--edge:#0B1020;color-scheme:light}
+:root{--bg:#E6EBF5;--dot:rgba(11,16,32,.08);--panel:#FFFFFF;--line:#B7C2DB;--ink:#0B1020;--sub:#47556F;--accent:#C44A12;--on-accent:#FFFFFF;--link:#1E3A8A;--you:#FFD43B;--field:#FFFFFF;--edge:#0B1020;color-scheme:light}
 #v-map,html[data-theme="night"]{--bg:#0B1020;--dot:rgba(255,255,255,.07);--panel:#131C38;--line:#2C3A66;--ink:#FFFFFF;--sub:#A9B6D3;--accent:#7FE3FF;--on-accent:#0B1020;--link:#7FE3FF;--you:#FFE066;--field:#0B1020;--edge:#2C3A66;color-scheme:dark}
 .chip,.use,.links a.st,.back,.topage,.tabs,.topbar input{border:1.5px solid var(--edge)}
 .chip.on{border-color:var(--accent)}
@@ -596,6 +596,11 @@ p,dd,li,.cdsc{text-wrap:pretty}
 .sact{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:10px 16px 16px;display:flex;flex-direction:column;gap:10px}
 .sact .sm{margin:0}
 #pcside{display:none}
+/* b26 明るい色のとき：箱に薄い影 */
+:root:not([data-theme="night"]) .card,:root:not([data-theme="night"]) .nb,:root:not([data-theme="night"]) .rk,:root:not([data-theme="night"]) .sh,:root:not([data-theme="night"]) .ss,:root:not([data-theme="night"]) .sact,:root:not([data-theme="night"]) #pcside{box-shadow:0 1px 2px rgba(11,16,32,.06),0 6px 16px rgba(11,16,32,.07)}
+:root:not([data-theme="night"]) .card.sel,:root:not([data-theme="night"]) .rk.sel{box-shadow:0 0 0 1px var(--accent),0 6px 16px rgba(11,16,32,.07)}
+:root:not([data-theme="night"]) .shx{box-shadow:none}
+:root:not([data-theme="night"]) .ng{background:var(--panel);color:var(--accent);border:1.5px solid var(--accent)}
 /* b24 PCの幅 */
 @media (min-width:1100px){
 body{padding:0 16px 40px}
