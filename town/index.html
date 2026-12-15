@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AIの町 試作｜気になるAIを、課金の前に下見</title>
+<title>Dumera（デュメラ）試作｜気になるAIを、課金の前に下見</title>
 <meta name="description" content="無料で使える？ 登録必須？ 気になるAIを、課金の前に下見。AIごとに、無料の範囲・いちばん安い料金・登録の要否・年齢を、公式ページで確かめて載せています。">
 <meta name="robots" content="noindex,nofollow">
 <link rel="canonical" href="https://getverdict.fyi/town/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AIの町 試作">
+<meta property="og:site_name" content="Dumera 試作">
 <meta property="og:title" content="気になるAIを、課金の前に下見。">
 <meta property="og:description" content="無料で使える？ 登録必須？ AIごとに、料金と条件を公式ページで確かめて載せています。">
 <meta property="og:url" content="https://getverdict.fyi/town/">
@@ -40,12 +40,19 @@ button,input{font:inherit;color:inherit}
 .hd>div:first-child{min-width:0}
 .hd h1{margin:0;font:900 28px/1.3 var(--display);letter-spacing:.02em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .hd .tag{font:700 12px/1.5 var(--body);padding:2px 10px;border-radius:13px;border:1px solid var(--line);color:var(--sub);background:var(--panel)}
+.hd h1.dm{gap:6px 10px}
+.hd .dmk{width:28px;height:28px;flex:none;color:var(--ink)}
+.hd .wm{font-size:26px;line-height:1.15;letter-spacing:.01em}
+.hd .yomi{font:700 11px/1.5 var(--body);letter-spacing:.08em;color:var(--sub);margin-left:-2px}
+.hd p.en{margin-top:4px;font-weight:700;letter-spacing:.03em;color:var(--ink)}
+@media (min-width:1100px){.hd h1.dm{gap:4px 8px;flex-wrap:nowrap}.hd .dmk{width:22px;height:22px}.hd .wm{font-size:20px}.hd .yomi{font-size:10px}.hd p.en{display:none}}
 .hd p{margin:4px 0 0;color:var(--sub)}
 .hd p.nolog{margin-top:2px;font-size:11px;font-weight:400;color:var(--sub)}
 </style>
 <header class="hd">
 <div>
-<h1>AIの町 <span class="tag">試作 v0</span></h1>
+<h1 class="dm"><svg class="dmk" viewBox="0 0 32 32" aria-hidden="true"><line x1="7" y1="25" x2="12" y2="19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="12" y1="19" x2="22.2" y2="6.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="1.5 3.2" opacity=".7"/><circle cx="7" cy="25" r="2.3" fill="currentColor"/><circle cx="12" cy="19" r="2.8" fill="currentColor"/><path d="M24 0.2 L25.3 3.3 L28.4 4.6 L25.3 5.9 L24 9 L22.7 5.9 L19.6 4.6 L22.7 3.3 Z" fill="var(--accent)"/></svg><span class="wm">Dumera</span><span class="yomi">デュメラ</span> <span class="tag">試作 v0</span></h1>
+<p class="en" lang="en">Find your AI.</p>
 <p>無料で使える？ 登録必須？ 気になるAIを、課金の前に下見。</p>
 <p class="nolog">このサイトは、登録やログインなしで見られます。</p>
 </div>
@@ -1029,7 +1036,7 @@ try{if(location.hash!=='#combo-'+k)location.hash='combo-'+k}catch(e){}
 window.scrollTo(0,0);return true;
 }
 function cbTell(k){
-var c=CB[k],L=['【AIの町・組み合わせ】','用事：'+c.t],n=0;
+var c=CB[k],L=['【Dumera・組み合わせ】','用事：'+c.t],n=0;
 c.steps.forEach(function(sp,i){var o=cbOpt(k,i);if(!o)return;n++;var d=D[o[0]];L.push(sp.t+'：'+d.n+'（'+(cbPaid(k,o[0])?'有料：'+d.pg.price.entry.name:'無料のまま')+'）')});
 var box=$('cb-ev'),old=$('cb-out');if(old)old.remove();
 var o=document.createElement('div');o.className='note';o.id='cb-out';
@@ -1074,7 +1081,7 @@ var RV={};/* 届いた一言のうち、載せてよいと確認できたもの�
 /* AIが操作して試した結果。人の口コミとは分けて載せる。at=日付, env=環境, did=やったこと, res=結果, chk=運営の確かめ直し */
 var AT={deepl:[{at:'2026年12月9日',env:'パソコンのブラウザ。ログインなし',did:'日本語の案内文を、英語（アメリカ）に訳した。',res:'ログインせずに訳せた。「お知らせください」は「please let us know」と訳された。',by:'住人（AIに操作させた）',chk:'運営も同じ日に試して、ログインなしで訳せることを確かめました（次の記録）。「please let us know」という訳は、もとの文がわからないため、確かめられていません。'},{at:'2026年12月9日',env:'パソコン（Mac）のブラウザ。ログインなし。Cookieは「拒否」を選んだ',did:'「ご不明な点がございましたら、フロントまでお知らせください。」を、英語（アメリカ）に訳した。',res:'ログインせずに訳せた。訳文は「If you have any questions, please let the front desk know.」。途中で「私はロボットではありません」の確認が1回出た。',by:'運営（AIに操作させた）',chk:'画面と訳文を、2回読んで確かめました。ロボットの確認だけは、人がチェックを入れています。'}]};
 function rvTags(n){var a=[n.use,n.pay,n.again].filter(Boolean);return a.length?'<p class="nt">'+esc(a.join('／'))+'</p>':''}
-function rvText(id,n){var L=['【AIの町・一言】','AI：'+D[id].n];if(n.use)L.push('何に使った：'+n.use);if(n.pay)L.push('お金：'+n.pay);if(n.again)L.push('また使う：'+n.again);if(n.text)L.push('一言：'+n.text);if(n.known)L.push('確かめたこと：'+n.known);L.push('書いた日：'+n.at);return L.join('\n')}
+function rvText(id,n){var L=['【Dumera・一言】','AI：'+D[id].n];if(n.use)L.push('何に使った：'+n.use);if(n.pay)L.push('お金：'+n.pay);if(n.again)L.push('また使う：'+n.again);if(n.text)L.push('一言：'+n.text);if(n.known)L.push('確かめたこと：'+n.known);L.push('書いた日：'+n.at);return L.join('\n')}
 function rvSend(id,n){
 var box=$('rv-box');if(!box)return;var t=rvText(id,n),old=$('rv-out');if(old)old.remove();
 var o=document.createElement('div');o.className='note';o.id='rv-out';
@@ -1261,7 +1268,7 @@ d.style.setProperty('--tx',(W/2+(p[0]-p[1])*u-n*u).toFixed(1)+'px');d.style.setP
 function f(x){return x.toFixed(1)}
 for(k=1;k<N*2;k++){t=k/2;g+='M'+f(W/2+t*u)+' '+f(t*v)+'L'+f(W/2+(t-N)*u)+' '+f((t+N)*v)+'M'+f(W/2-t*u)+' '+f(t*v)+'L'+f(W/2+(N-t)*u)+' '+f((t+N)*v)}
 var el=document.createElement('i');el.className='town';el.setAttribute('aria-hidden','true');
-el.innerHTML='<svg width="'+W+'" height="'+f(H+T)+'" viewBox="0 0 '+W+' '+f(H+T)+'"><polygon points="0,'+f(H/2)+' '+W/2+','+f(H)+' '+W/2+','+f(H+T)+' 0,'+f(H/2+T)+'" fill="#24336E"/><polygon points="'+W+','+f(H/2)+' '+W/2+','+f(H)+' '+W/2+','+f(H+T)+' '+W+','+f(H/2+T)+'" fill="#1A2654"/><polygon points="'+W/2+',0 '+W+','+f(H/2)+' '+W/2+','+f(H)+' 0,'+f(H/2)+'" fill="#0F1733"/><path d="'+g+'" stroke="rgba(140,210,255,.06)" stroke-width="1" fill="none"/><polygon class="te" points="'+W/2+',0 '+W+','+f(H/2)+' '+W/2+','+f(H)+' 0,'+f(H/2)+'" fill="none" stroke="#3A4B85" stroke-width="1.5"/></svg><b>AIの町</b>';
+el.innerHTML='<svg width="'+W+'" height="'+f(H+T)+'" viewBox="0 0 '+W+' '+f(H+T)+'"><polygon points="0,'+f(H/2)+' '+W/2+','+f(H)+' '+W/2+','+f(H+T)+' 0,'+f(H/2+T)+'" fill="#24336E"/><polygon points="'+W+','+f(H/2)+' '+W/2+','+f(H)+' '+W/2+','+f(H+T)+' '+W+','+f(H/2+T)+'" fill="#1A2654"/><polygon points="'+W/2+',0 '+W+','+f(H/2)+' '+W/2+','+f(H)+' 0,'+f(H/2)+'" fill="#0F1733"/><path d="'+g+'" stroke="rgba(140,210,255,.06)" stroke-width="1" fill="none"/><polygon class="te" points="'+W/2+',0 '+W+','+f(H/2)+' '+W/2+','+f(H)+' 0,'+f(H/2)+'" fill="none" stroke="#3A4B85" stroke-width="1.5"/></svg><b>Dumera</b>';
 c.appendChild(el)})();
 function isTown(){return document.body.classList.contains('down')}
 function calmed(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)}
