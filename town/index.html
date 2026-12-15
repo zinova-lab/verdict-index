@@ -17,7 +17,13 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#E6EBF5">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1020'/%3E%3Crect x='14' y='30' width='10' height='20' fill='%23fff'/%3E%3Crect x='27' y='18' width='10' height='32' fill='%23F08A24'/%3E%3Crect x='40' y='26' width='10' height='24' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1020'/%3E%3Cg transform='translate%283.04 7.94%29 scale%281.75%29'%3E%3Cline x1='7' y1='25' x2='12' y2='19' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='12' y1='19' x2='22.2' y2='6.8' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-dasharray='1.6 3.4' opacity='.8'/%3E%3Ccircle cx='7' cy='25' r='2.6' fill='%23fff'/%3E%3Ccircle cx='12' cy='19' r='3.1' fill='%23fff'/%3E%3Cpath d='M24 0.2 L25.3 3.3 L28.4 4.6 L25.3 5.9 L24 9 L22.7 5.9 L19.6 4.6 L22.7 3.3 Z' fill='%23F08A24'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dumera">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--bg:#0B1020;--dot:rgba(255,255,255,.07);--panel:#131C38;--line:#2C3A66;--ink:#FFFFFF;--sub:#A9B6D3;--accent:#7FE3FF;--on-accent:#0B1020;--link:#7FE3FF;--you:#FFE066;--ring:#0B1020;--plate:#131C38;--grid:rgba(140,210,255,.3);--chip-bg:rgba(11,16,32,.92);--chip-ink:#FFFFFF;--glow:rgba(120,200,255,.22);--ghost:.38;--field:#0B1020;--gw:1px;--bgimg:radial-gradient(var(--dot) 1px,transparent 1px) 0 0/24px 24px;--display:'Hiragino Sans','Yu Gothic',sans-serif;--body:'Hiragino Sans','Yu Gothic',sans-serif;color-scheme:dark}
 /* 配置：最初の画面は検索と一覧。下のタブで「街」に切り替える。右（狭い画面では下から）に店のページ。配色は夜で統一 */
@@ -430,6 +436,8 @@ body.down #v-map.tiny .dl .lf{display:none}body.down #v-map.tiny .dl .ls{display
 <p>リンク先は、公式の案内やストアの掲載で確かめたものだけを載せています。ストアのリンクは、2026年12月5日にページを開き、アプリ名と配信元を確かめました。</p>
 <p>この試作はClaudeで作っています。Claudeも、ほかと同じ規則で載せています。</p>
 <p>運営：ZinovaCreation（VERDICT）。連絡先：<a href="mailto:hello@getverdict.fyi">hello@getverdict.fyi</a></p>
+<p><a href="privacy/" style="display:inline-block;padding:10px 0">プライバシーポリシー・お問い合わせ</a></p>
+<p>ホーム画面に追加すると、アプリのように開けます。iPhoneは共有ボタンから、Androidはブラウザのメニューから、「ホーム画面に追加」を選びます。</p>
 <p>このページは、アクセス数と表示の速さを知るために、Cloudflareのアクセス計測（Web Analytics）を使っています。Cloudflareの説明では、Cookieなどで端末に情報を残さず、個人を見分けることもしません（<a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflareの説明。英語</a>）。</p>
 <p>マップの見方：高くて色の濃い建物は利用の調査データがあるAI、低くて色の薄い建物はまだ数字がないAI、黄色い印はあなたが「使ってる」を押したAIです。高さは2段階だけで、人気の順位ではありません。</p>
 <p><button type="button" class="chip" id="theme">色：明るい（押すと夜）</button></p>
