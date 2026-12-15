@@ -128,7 +128,8 @@ function fit(){var i,b,ws=[],u=W/140,inner=W-32*u-2;for(i=0;i<cards.length;i++){
 var t0=0,ex=-1,drag=0,hold=0,raf=0,pd=null,moved=false;
 function go(){if(done)return;if(!started){finish();return}if(ex<0)ex=performance.now()}
 function finish(){done=true;if(eyeFx){try{eyeFx.destroy()}catch(e){}eyeFx=null}cancelAnimationFrame(raf);document.removeEventListener('keydown',key);window.removeEventListener('resize',resize);
- root.classList.remove('intro-on');if(el.parentNode)el.parentNode.removeChild(el);try{localStorage.setItem('aitown-intro','1')}catch(e){}}
+ root.classList.remove('intro-on');if(el.parentNode)el.parentNode.removeChild(el);try{localStorage.setItem('aitown-intro','1')}catch(e){}
+ try{if(/[?&]intro=1(&|$)/.test(location.search)&&history.replaceState){var qs=location.search.replace(/^\?/,'').split('&').filter(function(x){return x&&x!=='intro=1'}).join('&');history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash)}}catch(e){}}
 function key(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape'||e.key==='ArrowDown'){go()}}
 function frame(now){
  var tr=now-t0,t=tr-TE,tp=t<0?0:t,T=2700,V=1.45,c=tp<T?V*(tp-tp*tp/(2*T)):V*T/2,k=ex<0?0:cl((now-ex)/480),ke=k*k*k,
@@ -583,6 +584,7 @@ body.down #v-map.tiny .dl .lf{display:none}body.down #v-map.tiny .dl .ls{display
 <p>この試作はClaudeで作っています。Claudeも、ほかと同じ規則で載せています。</p>
 <p>運営：ZinovaCreation（VERDICT）。連絡先：<a href="mailto:hello@getverdict.fyi">hello@getverdict.fyi</a></p>
 <p><a href="privacy/" style="display:inline-block;padding:10px 0">プライバシーポリシー・お問い合わせ</a></p>
+<p><a href="?intro=1" style="display:inline-block;padding:10px 0">オープニングをもう一度見る</a></p>
 <p>ホーム画面に追加すると、アプリのように開けます。iPhoneは共有ボタンから、Androidはブラウザのメニューから、「ホーム画面に追加」を選びます。</p>
 <p>このページは、アクセス数と表示の速さを知るために、Cloudflareのアクセス計測（Web Analytics）を使っています。Cloudflareの説明では、Cookieなどで端末に情報を残さず、個人を見分けることもしません（<a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflareの説明。英語</a>）。</p>
 <p>マップの見方：高くて色の濃い建物は利用の調査データがあるAI、低くて色の薄い建物はまだ数字がないAI、黄色い印はあなたが「使ってる」を押したAIです。高さは2段階だけで、人気の順位ではありません。</p>
