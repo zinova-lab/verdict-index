@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.8 'Hiragino 
 .wrap{max-width:720px;margin:0 auto;padding:16px 16px 48px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .brand{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:900;font-size:22px;line-height:1.2}
-.brand svg{width:26px;height:26px;flex:none}
+.brand svg{height:20px;width:auto;flex:none;display:block}
 .brand small{font-weight:700;font-size:11px;letter-spacing:.08em;color:var(--sub)}
 .back{display:inline-block;padding:10px 16px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:14px;line-height:1.4}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 18px;box-shadow:0 1px 2px rgba(11,16,32,.06)}
@@ -37,8 +37,7 @@ a:focus-visible,.back:focus-visible{outline:3px solid var(--accent);outline-offs
 <div class="wrap">
 <header class="top">
 <a class="brand" href="../" aria-label="Dumera のトップへ">
-<svg viewBox="0 0 32 32" aria-hidden="true"><line x1="7" y1="25" x2="12" y2="19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="12" y1="19" x2="22.2" y2="6.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="1.5 3.2" opacity=".7"/><circle cx="7" cy="25" r="2.3" fill="currentColor"/><circle cx="12" cy="19" r="2.8" fill="currentColor"/><path d="M24 0.2 L25.3 3.3 L28.4 4.6 L25.3 5.9 L24 9 L22.7 5.9 L19.6 4.6 L22.7 3.3 Z" fill="#C44A12"/></svg>
-<span>Dumera</span><small>デュメラ</small>
+<svg class="lg" viewBox="0 0 1888 289" role="img" aria-label="Dumera"><g fill="currentColor" fill-rule="evenodd"><path d="M0 0H111C205 0 266 58 266 141C266 227 205 284 111 284H0ZM68 59V221H110C161 221 191.5 191 191.5 140C191.5 90 161 59 110 59Z"/><path d="M313.5 0H381.5V165C381.5 203 402 223 438.5 223C475 223 495.5 203 495.5 165V0H563.5V168C563.5 246 518 289 438.5 289C359 289 313.5 246 313.5 168Z"/><path d="M629 0H700.5L787.5 147.5L872 0H945V284H876.5V116L794.5 255.5H779.5L697 116V284H629Z"/><path d="M1010 0H1222V57H1078.5V108.5H1206.5V167H1078.5V224H1227V284H1010Z"/><path d="M1286 0H1408C1478 0 1521.5 35 1521.5 93C1521.5 134 1499 165 1459 178L1534 284H1451L1387 187H1355V284H1286ZM1355 56.5V130.5H1409C1435 130.5 1451 116 1451 93C1451 70 1435 56.5 1409 56.5Z"/><path d="M1556.5 284L1687 0H1757L1888 284H1811L1785.5 225H1657L1632.5 284ZM1678.5 171H1764L1720.5 70Z"/></g></svg><small>デュメラ</small>
 </a>
 <a class="back" href="../">← AIを探す画面にもどる</a>
 </header>
