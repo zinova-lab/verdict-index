@@ -966,6 +966,30 @@ html[data-theme="night"] .tab:not([aria-current]):hover,html[data-theme="night"]
 html[data-theme="night"] .card:not(.sel):hover,html[data-theme="night"] .rk:not(.sel):hover,html[data-theme="night"] .nb:hover{border-color:rgba(255,255,255,.24)}
 }
 </style>
+<style id="b41">
+/* b41 */
+/* 1) スマホ：はじめの画面以外では、見出し部分を短く（ロゴと「Find your AI.」だけ） */
+@media (max-width:1099px){
+body.shop-open .hd p:not(.en),body[data-view="list"] .hd p:not(.en),body[data-view="news"] .hd p:not(.en),body[data-view="hist"] .hd p:not(.en){display:none}
+}
+/* 3) マップで建物を押したときのカード：名前の横は「×」だけにして、名前が1文字ずつ折れるのをなくす。
+      「使ってる・気になる」はカードの下に横並びで置く。はじめの画面（小さいマップ）では、要点だけの短い形にする */
+#peek .card .ch{padding-right:44px}
+#peek .cic{position:static;order:2;gap:8px}
+#peek .cic .ic{flex:1;width:auto;height:44px;flex-direction:row;gap:6px;font-size:13px}
+@media (max-width:1099px){
+body:not(.down) #peek .cdsc,body:not(.down) #peek .crv,body:not(.down) #peek .cag{display:none}
+}
+@media (max-height:600px){
+body.down #peek .crv,body.down #peek .cag{display:none}
+}
+@media (max-height:600px) and (max-width:1099px){
+body:not(.down) #peek .cpr{display:none}
+}
+/* 2) ロゴを押すと、はじめの画面へ */
+.hd .wml{cursor:pointer}
+.hd .wml:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
+</style>
 <script>
 (function(){
 var D={
@@ -1540,7 +1564,7 @@ if(open)panel.classList.add('open');
 function setView(v){
 var st0=document.getElementById('stage'),vis=!!(st0&&st0.offsetParent!==null);
 if(v==='mine')v='list';if(['search','map','list','news','hist'].indexOf(v)<0)v='search';view=v;closeShop();
-$('v-map').hidden=false;$('v-list').hidden=false;var vm0=$('v-map'),was=isTown(),keep=vis?nearD():(mapMem.ok?mapMem.d:0),con=document.querySelector('#chips .chip.on');if(vis&&v==='map'&&!was&&(!con||!con.dataset.q)&&vm0.scrollLeft<8)keep=0;document.body.dataset.view=v;document.body.classList.toggle('down',v==='map');var gt=document.getElementById('grabt');if(gt)gt.textContent=v==='map'?'一覧にもどす':'マップを大きく見る';var tb=document.getElementById('tolist');if(tb)tb.hidden=v!=='map';if(!vis&&mapMem.ok&&mapMem.town===isTown()){var mm=mapMem,m0;fitMap(null);if(isTown()&&mm.T){m0=mapMid();zan++;townShow(mm.T[0],mm.T[1],Math.max(TW.zMin,Math.min(1.4,mm.z)),m0[0],m0[1])}else{vm0.scrollLeft=mm.l;vm0.scrollTop=mm.t}}else fitMap(!vis||was!==(v==='map')?keep:null);
+$('v-map').hidden=false;$('v-list').hidden=false;var vm0=$('v-map'),was=isTown(),keep=vis?nearD():(mapMem.ok?mapMem.d:0),con=document.querySelector('#chips .chip.on');if(vis&&v==='map'&&!was&&(!con||!con.dataset.q)&&vm0.scrollLeft<8)keep=0;document.body.dataset.view=v;document.body.classList.toggle('down',v==='map');var gt=document.getElementById('grabt');if(gt)gt.textContent=v==='map'?'一覧に戻す':'マップを大きく見る';var tb=document.getElementById('tolist');if(tb)tb.hidden=v!=='map';if(!vis&&mapMem.ok&&mapMem.town===isTown()){var mm=mapMem,m0;fitMap(null);if(isTown()&&mm.T){m0=mapMid();zan++;townShow(mm.T[0],mm.T[1],Math.max(TW.zMin,Math.min(1.4,mm.z)),m0[0],m0[1])}else{vm0.scrollLeft=mm.l;vm0.scrollTop=mm.t}}else fitMap(!vis||was!==(v==='map')?keep:null);
 all('.tab').forEach(function(t){if(t.dataset.v===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
 render();xRender();
 }
@@ -1627,7 +1651,7 @@ var top=document.createElement('div');top.className='topbar';var qe=$('q');qe.se
 var stage=document.createElement('div');stage.className='stage';stage.id='stage';
 var sheet=document.createElement('div');sheet.className='sheet';sheet.id='sheet';
 sheet.innerHTML='<button type="button" class="grab" id="grab"><span></span><small id="grabt">マップを大きく見る</small></button>';
-var tl=document.createElement('button');tl.type='button';tl.id='tolist';tl.className='tolist';tl.textContent='← 一覧にもどす';tl.hidden=true;top.insertBefore(tl,top.firstChild);tl.addEventListener('click',function(){go('search');window.scrollTo(0,0)});
+var tl=document.createElement('button');tl.type='button';tl.id='tolist';tl.className='tolist';tl.textContent='← 一覧に戻す';tl.hidden=true;top.insertBefore(tl,top.firstChild);tl.addEventListener('click',function(){go('search');window.scrollTo(0,0)});
 wrap.insertBefore(top,find);wrap.insertBefore(stage,find);wrap.insertBefore(sheet,find);
 stage.appendChild($('v-map'));$('chips').classList.add('cats');stage.appendChild($('chips'));
 var pk=document.createElement('div');pk.id='peek';pk.hidden=true;stage.appendChild(pk);
@@ -1711,6 +1735,18 @@ function ask(){if(!wait){wait=true;(window.requestAnimationFrame||setTimeout)(sp
 window.addEventListener('scroll',ask,{passive:true});window.addEventListener('resize',ask);
 window.addEventListener('hashchange',function(){setTimeout(ask,60)});
 document.addEventListener('click',function(){setTimeout(ask,80)});
+/* b41: AIのページではページの題をそのAIの名前に。上の帯の色を、入口と暗い色のときは黒に。ロゴからはじめの画面へ */
+var T0=document.title,SUF=T0.split('｜')[0];
+function title(){var h=document.body.classList.contains('shop-open')?document.querySelector('#v-shop h2'):null,n=h?h.textContent.replace(/\s+/g,' ').trim():'',t=n?n+'｜'+SUF:T0;if(document.title!==t)document.title=t}
+function later(){setTimeout(title,90)}
+window.addEventListener('hashchange',later);window.addEventListener('popstate',later);document.addEventListener('click',later);later();setTimeout(title,600);
+var tc=document.querySelector('meta[name="theme-color"]'),L0=tc?tc.getAttribute('content'):'';
+function bar(){if(!tc)return;var r=document.documentElement,c=(r.classList.contains('intro-on')||r.getAttribute('data-theme')==='night')?'#050709':L0;if(tc.getAttribute('content')!==c)tc.setAttribute('content',c)}
+bar();try{new MutationObserver(bar).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme']})}catch(e){}
+var lg=document.querySelector('.hd .wml');
+if(lg){var home=function(){var t=document.querySelector('.tab[data-v="search"]');if(t)t.click();window.scrollTo(0,0)};
+lg.setAttribute('role','link');lg.setAttribute('tabindex','0');lg.setAttribute('aria-label','Dumera：はじめの画面へ');
+lg.addEventListener('click',home);lg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();home()}})}
 })();
 </script>
 <script>
@@ -1812,7 +1848,7 @@ if(b.classList.contains('shop-open')||v==='list'||v==='news'||v==='hist'){var t=
 /* b28 戻るボタン：PCは上の帯の「一覧にもどす」、スマホは貼りつく列の先頭の「← 一覧」 */
 (function(){
 var top=document.querySelector('.topbar');
-if(top&&!document.getElementById('pcback')){var b=document.createElement('button');b.type='button';b.id='pcback';b.className='tolist';b.textContent='← 一覧にもどす';top.insertBefore(b,top.firstChild);
+if(top&&!document.getElementById('pcback')){var b=document.createElement('button');b.type='button';b.id='pcback';b.className='tolist';b.textContent='← 一覧に戻す';top.insertBefore(b,top.firstChild);
 b.addEventListener('click',function(){var t=document.querySelector('.tab[data-v="search"]');if(t)t.click();window.scrollTo(0,0)})}
 var shop=document.getElementById('v-shop');
 if(shop)shop.addEventListener('click',function(e){
