@@ -581,17 +581,23 @@ body.down #v-map.tiny .dl .lf{display:none}body.down #v-map.tiny .dl .ls{display
 .tab[aria-current="page"]{background:var(--accent);color:var(--on-accent);font-weight:900}
 </style>
 <footer class="ft">
+<div class="ft-nav"><a href="privacy/">プライバシーポリシー・お問い合わせ</a><a href="?intro=1">オープニングをもう一度見る</a><button type="button" class="chip" id="theme">色：明るい（押すと暗い）</button></div>
+<p>運営：ZinovaCreation（VERDICT）。連絡先：<a href="mailto:hello@getverdict.fyi">hello@getverdict.fyi</a></p>
+<p>このサイトはClaudeで作っています。Claudeも、ほかと同じ規則で載せています。</p>
+<p>このページは、アクセス数と表示の速さを知るために、Cloudflareのアクセス計測（Web Analytics）を使っています。Cloudflareの説明では、Cookieなどで端末に情報を残さず、個人を見分けることもしません（<a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflareの説明。英語</a>）。</p>
+<div class="ft-ds">
+<details class="ft-d"><summary>載せている内容と、調べた日</summary>
 <p>載せているのは53件です。サービスが終了した3件（AIピカソ、AIイラストくん、Sora）をのぞく50件に、くわしいページがあります。AIピカソは2025年8月4日に、AIイラストくんは2026年3月27日に、Soraは2026年4月26日にサービスを終了していたことを、12月8日に運営会社の公式の案内で確かめ、「サービス終了」と表示しています。</p>
 <p>登録・無料・日本語・アプリの条件は、2026年12月5日に調べたものです（一部は、12月8日に調べ直しました。調べた日は、それぞれのくわしいページに書いています）。料金や対応は変わることがあります。「未確認」は、確かめられなかったものです。理由は、それぞれの説明に書いています。</p>
 <p>リンク先は、公式の案内やストアの掲載で確かめたものだけを載せています。ストアのリンクは、2026年12月5日にページを開き、アプリ名と配信元を確かめました。</p>
-<p>このサイトはClaudeで作っています。Claudeも、ほかと同じ規則で載せています。</p>
-<p>運営：ZinovaCreation（VERDICT）。連絡先：<a href="mailto:hello@getverdict.fyi">hello@getverdict.fyi</a></p>
-<p><a href="privacy/" style="display:inline-block;padding:10px 0">プライバシーポリシー・お問い合わせ</a></p>
-<p><a href="?intro=1" style="display:inline-block;padding:10px 0">オープニングをもう一度見る</a></p>
+</details>
+<details class="ft-d"><summary>マップの見方</summary>
+<p>高くて色の濃い建物は利用の調査データがあるAI、低くて色の薄い建物はまだ数字がないAI、黄色い印はあなたが「使ってる」を押したAIです。高さは2段階だけで、人気の順位ではありません。</p>
+</details>
+<details class="ft-d"><summary>ホーム画面に追加する方法</summary>
 <p>ホーム画面に追加すると、アプリのように開けます。iPhoneは共有ボタンから、Androidはブラウザのメニューから、「ホーム画面に追加」を選びます。</p>
-<p>このページは、アクセス数と表示の速さを知るために、Cloudflareのアクセス計測（Web Analytics）を使っています。Cloudflareの説明では、Cookieなどで端末に情報を残さず、個人を見分けることもしません（<a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflareの説明。英語</a>）。</p>
-<p>マップの見方：高くて色の濃い建物は利用の調査データがあるAI、低くて色の薄い建物はまだ数字がないAI、黄色い印はあなたが「使ってる」を押したAIです。高さは2段階だけで、人気の順位ではありません。</p>
-<p><button type="button" class="chip" id="theme">色：明るい（押すと暗い）</button></p>
+</details>
+</div>
 </footer>
 
 </div>
@@ -879,6 +885,56 @@ html[data-theme="night"] .ng{background:none;color:var(--accent);border:1px soli
 .grab span{background:var(--edge)}
 .bdg.new{background:none;color:var(--accent);border-color:rgba(110,214,196,.4)}
 :root:not([data-theme="night"]) .bdg.new{border-color:var(--accent)}
+</style>
+<style id="b39">
+/* b39 仕上げ */
+/* 1) 余白を段階（2・4・8・12・16・20）にそろえる */
+.card,.feed li,.cb-ent,.cb-step,.empty{padding:16px}
+.cic{top:12px;right:12px}
+.sheet,.xv{gap:16px}
+.back,.chip,.x,.tolist,.opt span,.tell,.topbar input{padding-left:16px;padding-right:16px}
+.tomap,.pri{padding-left:20px;padding-right:20px}
+.tl{padding:8px}
+.seen{padding:2px 6px}
+.cb-opt{padding:10px 12px}
+.cb-warn{padding:2px 8px}
+/* 2) カードの「口コミ・料金・年齢」の3行は、ひとまとまりに */
+.crv+.cpr,.cpr+.cag,.crv+.cag{margin-top:-6px}
+/* 履歴：カードと「見た日」を1組にする（PCで日付だけが隣の列に離れないように） */
+.hitem{display:flex;flex-direction:column;gap:8px;min-width:0}
+.hitem .hday{margin:0}
+/* 3) AIのページ「できること」：名前と印を1行目に、説明は幅いっぱいに */
+.menu li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:start}
+.menu li div{display:contents}
+.menu li b{grid-column:1;grid-row:1}
+.menu li em{grid-column:2;grid-row:1}
+.menu li span{grid-column:1 / -1;grid-row:2}
+/* 4) AIのページのリンク：公式は幅いっぱい、ストアはその下に並べる */
+.links a:not(.st){flex-basis:100%}
+/* 5) 更新情報の2つ目の切り替えは、軽い見た目に（1つ目と同じ重さにしない） */
+.seg2{padding:0;border:0;background:none;gap:8px;flex-wrap:wrap}
+.seg2 .sg{flex:none;padding:0 16px;font-size:13px;border:1px solid var(--cline);background:var(--card)}
+.seg2 .sg[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* 6) ページ下の説明：線で区切り、長い説明はたたむ */
+.ft{gap:12px;margin-top:8px;padding-top:12px;border-top:1px solid var(--line);line-height:1.7}
+.ft-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
+.ft-nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.ft-ds{display:flex;flex-direction:column}
+.ft-d{border-top:1px solid var(--line)}
+.ft-d:last-child{border-bottom:1px solid var(--line)}
+.ft-d summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;font-weight:700;color:var(--ink);list-style:none}
+.ft-d summary::-webkit-details-marker{display:none}
+.ft-d summary::after{content:"＋";flex:none;color:var(--sub);font-weight:400;font-size:16px}
+.ft-d[open] summary::after{content:"－"}
+.ft-d summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.ft-d p{margin:0 0 12px}
+@media (min-width:1100px){
+#pcside{padding:16px 12px}
+#pcside .chips{gap:4px}
+#pcside .chip{padding:4px 12px}
+/* マイリスト・更新情報・履歴では、ページ下の説明の幅を中身（760px）にそろえる */
+body:not(.shop-open)[data-view="list"] .ft,body:not(.shop-open)[data-view="news"] .ft,body:not(.shop-open)[data-view="hist"] .ft{max-width:760px}
+}
 </style>
 <script>
 (function(){
@@ -1369,7 +1425,7 @@ h+=ids.length?'<div class="list">'+ids.map(function(id){return cardHtml(id,'card
 if(v==='news'){var k2=xsub.news;
 h+='<h2 class="xh">更新情報</h2><p class="sm">ここに載せているAIの、最近の変更です。新しく町に加わったAIの一覧ではありません。</p>'+seg([['shop','アップデート'],['rev','口コミ']],k2);
 if(k2==='shop'){var na=newsAll(),it=na.it,none=na.none,skip=na.skip,my=myIds(),sc=xsub.scope||(my.length?'my':'all');
-h+='<div class="seg" role="group" aria-label="どのAIの更新を見るか"><button type="button" class="sg sc" data-sc="my" aria-pressed="'+(sc==='my'?'true':'false')+'">マイリストのAIだけ（'+my.length+'）</button><button type="button" class="sg sc" data-sc="all" aria-pressed="'+(sc==='all'?'true':'false')+'">すべてのAI</button></div>';
+h+='<div class="seg seg2" role="group" aria-label="どのAIの更新を見るか"><button type="button" class="sg sc" data-sc="my" aria-pressed="'+(sc==='my'?'true':'false')+'">マイリストのAIだけ（'+my.length+'）</button><button type="button" class="sg sc" data-sc="all" aria-pressed="'+(sc==='all'?'true':'false')+'">すべてのAI</button></div>';
 if(sc==='my')it=it.filter(function(x){return my.indexOf(x.id)>-1});
 var td=new Date(),tk=td.getFullYear()*10000+(td.getMonth()+1)*100+td.getDate(),fut=it.filter(function(x){return dkey(x.d)>tk}).reverse(),past=it.filter(function(x){return dkey(x.d)<=tk});
 var fli=function(x,f){return '<li'+(f?' class="fut"':'')+'><time>'+esc(x.d)+(f?'<em class="bdg">これからの予定</em>':(isNew(x)?'<em class="bdg new">新しい</em>':''))+'</time><button type="button" class="nwn" data-id="'+x.id+'">'+esc(D[x.id].n)+'</button><p>'+esc(x.t)+'</p></li>'};
@@ -1385,7 +1441,7 @@ h+=pubs.length?'<ul class="feed">'+pubs.map(function(x){return '<li><time>'+esc(
 if(ns.length)h+='<h3 class="xh" style="font-size:16px">あなたの一言（この端末に残した控え・'+ns.length+'件）</h3><ul class="feed">'+ns.map(function(x){return '<li><time>'+esc(x.n.at)+'</time><button type="button" class="nwn" data-id="'+x.id+'">'+esc(D[x.id].n)+'</button>'+([x.n.use,x.n.pay,x.n.again].filter(Boolean).length?'<p class="sm">'+esc([x.n.use,x.n.pay,x.n.again].filter(Boolean).join('／'))+'</p>':'')+(x.n.text?'<p>'+esc(x.n.text)+'</p>':'')+(x.n.known?'<p class="sm">確かめたこと：'+esc(x.n.known)+'</p>':'')+'</li>'}).join('')+'</ul>';}}
 if(v==='hist'){var hs=hist.filter(function(x){return D[x.id]&&!D[x.id].x});
 h+='<div class="xtop"><h2 class="xh">最近見たAI</h2>'+(hs.length?'<button type="button" class="back" id="h-clear">すべて消す</button>':'')+'</div>';
-h+=hs.length?'<div class="list">'+hs.map(function(x){return cardHtml(x.id,'card')+'<p class="sm hday">見た日 '+esc(x.at)+'</p>'}).join('')+'</div>':'<p class="empty">まだありません。AIのカードを開くと、ここに並びます。</p>';}
+h+=hs.length?'<div class="list">'+hs.map(function(x){return '<div class="hitem">'+cardHtml(x.id,'card')+'<p class="sm hday">見た日 '+esc(x.at)+'</p></div>'}).join('')+'</div>':'<p class="empty">まだありません。AIのカードを開くと、ここに並びます。</p>';}
 el.innerHTML=h;el.hidden=false;
 if(v==='news'){newsOpened=true;sv('aitown-newsseen',todayKey())}newsDot();
 }
