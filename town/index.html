@@ -990,6 +990,13 @@ body:not(.down) #peek .cpr{display:none}
 .hd .wml{cursor:pointer}
 .hd .wml:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
 </style>
+<style id="b42">
+/* b42（12/20）：スマホ・タブレットの「探す」画面で、ページのいちばん下（プライバシーポリシーなどのリンク）が、上に貼りついた地図の下にもぐって押せなかったのを直す。
+   一覧（.sheet）と同じように、ページ下（.ft）も地図の上を通るようにする。上の余白 -32px は、一覧とのあいだの2つのすき間（16px×2。あいだに高さ0の .main がある）を詰めるため。PC（1100px以上）と、ほかの画面は変えない */
+@media (max-width:1099px){
+body[data-view="search"]:not(.down):not(.shop-open) .ft{position:relative;z-index:2;margin:-32px -16px 0;padding:20px 16px 0;border-top:0;background:var(--bg)}
+}
+</style>
 <script>
 (function(){
 var D={
