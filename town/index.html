@@ -1191,6 +1191,7 @@ function crumbChip(d){var h=hay(d),a=all('#chips .chip').filter(function(c){retu
 var f=function(t){t=String(t||'');for(var i=0;i<a.length;i++)if(t.indexOf(a[i].dataset.q)>-1)return a[i];return null};
 var c=f(d.c)||f(d.d)||a[0];return [c.dataset.q,c.textContent]}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function soloLinks(sg){var px=document.documentElement.lang==='ja'?'':'../';return '<a class="st" href="'+px+'ai/'+esc(sg)+'/">このAIだけのページ<small>共有できる住所</small></a><a class="st" href="'+px+'compare/?a='+esc(sg)+'">ほかのAIと比べる<small>並べて見る</small></a>'}
 function linkHtml(d){return (d.ln||[]).map(function(l){return '<a'+(l[0]==='i'||l[0]==='a'?' class="st"':'')+' href="'+esc(l[1])+'" target="_blank" rel="noopener noreferrer">'+LK[l[0]]+(l[2]?'<small>'+esc(l[2]).replace(/\./g,'.<wbr>')+'</small>':'')+'</a>'}).join('')}
 var DC={'話し相手':["#E8C39A", "#B98A55", "#7A5A34"],'プログラミング':["#7FE8D6", "#22A893", "#166B5E"],'暮らし':["#D4F08A", "#9CC53A", "#5F7D1F"],'動画・音楽':['#FF9C9C','#E05555','#963030'],'資料・ノート・翻訳':['#9DB8FF','#4F74E0','#2F4AA6'],'相談する':['#7FE3FF','#2FA8D6','#1B6E96'],'調べる':['#FFD98A','#E0A030','#96681A'],'任せる':['#8CF5B8','#35B978','#1F7A50'],'画像・デザイン':['#FF9AD5','#D6539F','#8F2F6B'],'議事録':['#C4A8FF','#8B63E6','#5A3DA6'],'語学':['#FFB38A','#E06A3A','#96401E']};
 function $(id){return document.getElementById(id)}
@@ -1272,7 +1273,7 @@ h+='<section class="ss" id="s-news"><h3>最近の変更</h3>'+(p.news.length?'<u
 var w=(d.ln||[]).filter(function(l){return l[0]==='w'})[0];
 var info=[['名前',d.n],['種類',d.c],['運営',d.o],['出身地',d.h||''],['公式サイト',w?w[2]:''],['使われている数字',d.e||''],['補足',d.t||'']].filter(function(x){return x[1]});
 h+='<section class="ss" id="s-info"><h3>基本情報</h3><dl class="cd">'+li(info,function(x){return '<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>'})+'</dl>';
-h+='<p class="sm">確かめた日：'+esc(p.asof)+'。料金や機能は変わります。出どころは次のとおりです。</p><ul class="srcs">'+li(p.src,function(x){return '<li><a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+esc(x[0])+'</a></li>'})+'</ul></section>';
+h+='<p class="sm">確かめた日：'+esc(p.asof)+'。料金や機能は変わります。出どころは次のとおりです。</p><ul class="srcs">'+li(p.src,function(x){return '<li><a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+esc(x[0])+'</a></li>'})+'</ul><div class="links">'+soloLinks(id)+'</div></section>';
 h+='<section class="ss" id="s-later"><h3>あとで、もう一度見るなら</h3><p class="sm">「気になる」を押すと、マイリストに入ります。入れたAIの更新は、「更新情報」でまとめて見られます。この端末だけに残ります。</p><div class="act">'+kb('s-keep2')+'</div></section>';
 return h;
 }
@@ -1568,7 +1569,8 @@ $('p-evh').textContent=d.x||(d.lt?'料金（公式の表示）':(d.e?'使われ�
 $('p-ev').textContent=d.lt?d.pl:(d.e||'調査データが見つかっていません。');
 $('p-note').textContent=d.t||'';$('p-note').hidden=!d.t;
 var real=!d.x;
-$('p-links').innerHTML=(real?linkHtml(d):'')+((real&&d.lt&&d.sl)?'<a class="st" href="'+(document.documentElement.lang==='ja'?'':'../')+'ai/'+esc(d.sl)+'/">このAIだけのページ<small>共有できる住所</small></a><a class="st" href="'+(document.documentElement.lang==='ja'?'':'../')+'compare/?a='+esc(d.sl)+'">ほかのAIと比べる<small>並べて見る</small></a>':'');$('p-links').hidden=!real||!(d.ln&&d.ln.length);
+var sg=real?(d.lt?d.sl:id):'';/* 1件ずつのページの住所：かんたん掲載は sl、くわしく調べたAIは id */
+$('p-links').innerHTML=(real?linkHtml(d):'')+(sg?soloLinks(sg):'');$('p-links').hidden=!real||!(d.ln&&d.ln.length);
 var hs=function(k){return (d.ln||[]).some(function(l){return l[0]===k})};
 var pt=real?pbText(d.pb):'';if(real&&PN[id])pt+=PN[id];else if(real&&!d.lt&&hs('i')&&!hs('a')&&!hs('w'))pt+='Google Playのリンクは、公式と確かめられていないので載せていません。探すときは配信元の名前を見てください。';
 $('p-pub').textContent=pt;$('p-pub').hidden=!pt;
