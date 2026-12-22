@@ -1,0 +1,48 @@
+:root{--bg:#F1F2F0;--panel:#FFFFFF;--line:#D9DDDC;--ink:#14181B;--sub:#535D62;--accent:#14695F;--on-accent:#FFFFFF;--link:#14695F;--you:#E8A858;--field:#FFFFFF;color-scheme:light}
+html[data-theme="night"]{--bg:#050709;--panel:#111518;--line:#262C31;--ink:#F7F7F4;--sub:#B4BCBF;--accent:#6ED6C4;--on-accent:#050709;--link:#8FE0D0;--you:#E8A858;--field:#0B0E10;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.7 'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;padding:16px 16px 56px;overflow-wrap:anywhere}
+a{color:var(--link)}
+.wrap{max-width:720px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{display:inline-flex;align-items:baseline;gap:8px;color:var(--ink);text-decoration:none;min-height:44px;align-items:center}
+.brand svg{height:15px;width:auto;display:block}
+.brand .tag{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--sub)}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--ink);font-weight:700;text-decoration:none;white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 18px}
+.dist{margin:0 0 4px;color:var(--sub);font-size:13px;font-weight:700}
+h1{margin:0;font-size:26px;line-height:1.3;font-weight:900;letter-spacing:.01em}
+.ltm{display:inline-block;margin:8px 0 0;padding:1px 8px;border-radius:999px;border:1px dashed var(--line);font-size:12px;font-weight:700;color:var(--sub)}
+.lead{margin:12px 0 0;font-size:16px}
+.sum{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--bg);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.btn{flex:1 1 150px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;font-weight:900;text-decoration:none;padding:6px 12px;text-align:center;line-height:1.3}
+.btn small{font-weight:500;font-size:12px;opacity:.85}
+.btn.main{background:var(--accent);color:var(--on-accent)}
+.btn.sub{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+dl{margin:18px 0 0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:5.5em 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--sub);font-weight:700;font-size:13px;padding-top:2px}
+dd{margin:0}
+dd b{font-weight:900}
+.note{margin:14px 0 0;color:var(--sub);font-size:13px}
+.mine{display:flex;gap:8px;margin:16px 0 0}
+.tg{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-weight:900;cursor:pointer}
+.tg.use[aria-pressed="true"]{background:var(--you);border-color:var(--you);color:#14181B}
+.tg.keep[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sm{margin:8px 0 0;color:var(--sub);font-size:12px}
+h2{margin:28px 0 10px;font-size:17px;font-weight:900}
+.rel{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rel a{display:block;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.rel b{display:block;font-weight:900}
+.rel span{display:block;color:var(--sub);font-size:13px}
+.more{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-weight:700}
+.ft{margin:32px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--sub);font-size:13px}
+.ft p{margin:0 0 6px}
+.ix h2{margin-top:22px}
+.ix ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.ix li{max-width:100%}
+.ix li a{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;max-width:100%;line-height:1.35;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (min-width:640px){body{padding:28px 24px 72px}.card{padding:28px 28px}h1{font-size:30px}.row{grid-template-columns:7em 1fr}}
