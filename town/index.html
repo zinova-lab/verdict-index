@@ -1568,7 +1568,7 @@ $('p-evh').textContent=d.x||(d.lt?'料金（公式の表示）':(d.e?'使われ�
 $('p-ev').textContent=d.lt?d.pl:(d.e||'調査データが見つかっていません。');
 $('p-note').textContent=d.t||'';$('p-note').hidden=!d.t;
 var real=!d.x;
-$('p-links').innerHTML=(real?linkHtml(d):'')+((real&&d.lt&&d.sl&&document.documentElement.lang==='ja')?'<a class="st" href="ai/'+esc(d.sl)+'/">このAIだけのページ<small>共有できる住所</small></a><a class="st" href="compare/?a='+esc(d.sl)+'">ほかのAIと比べる<small>並べて見る</small></a>':'');$('p-links').hidden=!real||!(d.ln&&d.ln.length);
+$('p-links').innerHTML=(real?linkHtml(d):'')+((real&&d.lt&&d.sl)?'<a class="st" href="'+(document.documentElement.lang==='ja'?'':'../')+'ai/'+esc(d.sl)+'/">このAIだけのページ<small>共有できる住所</small></a><a class="st" href="'+(document.documentElement.lang==='ja'?'':'../')+'compare/?a='+esc(d.sl)+'">ほかのAIと比べる<small>並べて見る</small></a>':'');$('p-links').hidden=!real||!(d.ln&&d.ln.length);
 var hs=function(k){return (d.ln||[]).some(function(l){return l[0]===k})};
 var pt=real?pbText(d.pb):'';if(real&&PN[id])pt+=PN[id];else if(real&&!d.lt&&hs('i')&&!hs('a')&&!hs('w'))pt+='Google Playのリンクは、公式と確かめられていないので載せていません。探すときは配信元の名前を見てください。';
 $('p-pub').textContent=pt;$('p-pub').hidden=!pt;
