@@ -76,3 +76,21 @@ h2{margin:28px 0 10px;font-size:17px;font-weight:900}
 .log li{padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.75}
 .log li:first-child{border-top:0}
 .log b{display:block;font-size:13px;color:var(--sub);font-weight:600}
+.ltm.dtm{border-style:solid;border-color:var(--accent);color:var(--accent)}
+.sec{padding:4px 18px 14px}
+.sec dl{margin-top:0;border-top:0}
+.sec .row:last-child{border-bottom:0}
+.items{list-style:none;margin:0;padding:0}
+.items>li{padding:12px 0;border-top:1px solid var(--line)}
+.items>li:first-child{border-top:0}
+.ih{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+.ih b,.ih strong{font-weight:900}
+.ih em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--sub)}
+.items span{display:block;margin-top:4px;font-size:14px}
+.items .tagp{margin:0 0 2px;font-size:12px;font-weight:700;color:var(--accent)}
+.items dl{margin:10px 0 0;border-top:1px solid var(--line)}
+.items dd span{margin-top:0;color:var(--sub);font-size:13px}
+.items .row{grid-template-columns:7.5em 1fr}
+h3{margin:18px 0 4px;font-size:14px;font-weight:900;color:var(--sub)}
+.srcs{margin:8px 0 0;padding-left:1.2em;font-size:14px;line-height:1.9}
+.sec .btn{margin-top:12px}
