@@ -593,6 +593,7 @@ body.down #v-map.tiny .dl .lf{display:none}body.down #v-map.tiny .dl .ls{display
 </details>
 <details class="ft-d"><summary>マップの見方</summary>
 <p>高くて色の濃い建物は利用の調査データがあるAI、低くて色の薄い建物はまだ数字がないAI、黄色い印はあなたが「使ってる」を押したAIです。高さは2段階だけで、人気の順位ではありません。</p>
+<p>マップに建っているのは、くわしく調べたAIです。かんたん掲載のAIは、マップには建っていません。区画の名前のそばにある「ほかに◯件」を押すと、一覧で見られます。</p>
 </details>
 <details class="ft-d"><summary>ホーム画面に追加する方法</summary>
 <p>ホーム画面に追加すると、アプリのように開けます。iPhoneは共有ボタンから、Androidはブラウザのメニューから、「ホーム画面に追加」を選びます。</p>
@@ -994,6 +995,24 @@ body:not(.down) #peek .cpr{display:none}
 .hd .wml:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
 </style>
 <style id="b42">
+/* b42（2026-12-26）マップの区画の名前のそばに、かんたん掲載の件数を出す（押すと、その区画だけの一覧へ）。
+   マップに建っているのは、くわしく調べたAIだけ。かんたん掲載が増えても、マップからは見えなかったため。
+   置く場所は2通り：
+   ・はじめの画面の小さいマップ（区画が横に並ぶ）＝名前と説明の下。横に置くと、となりの区画の建物の下にもぐる（プログラミング→暮らし）。
+   ・マップを大きく見る表示（街の形）＝名前と同じ行。下に置くと、下の区画の建物の名札に重なる（相談する→Gamma、議事録→Claude Code、暮らし→Duolingo）。
+   押せる範囲は、見た目より上下に広げてある（::before）。全体を見る表示（far）では出さない */
+.dl .dm{position:relative;pointer-events:auto;display:inline-flex;align-items:center;gap:3px;min-height:24px;padding:0 7px 0 10px;border-radius:999px;border:1.5px solid var(--t);background:rgba(5,7,9,.82);color:#fff;font:700 12px/16px var(--body);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dl .dm::before{content:"";position:absolute;left:-2px;right:-2px;top:-10px;bottom:-10px}
+.dl .dm::after{content:"\203A";font:700 15px/1 var(--body);opacity:.85;margin-top:-2px}
+@media (hover:hover){.dl .dm:hover{background:var(--t);color:#050709}}
+.dl .dm:focus-visible{outline:2px solid #fff;outline-offset:2px}
+body:not(.down) .dl{display:flex;flex-direction:column;align-items:center}
+body:not(.down) .dl .dm{order:3;margin:6px 0 0}
+body.down #v-map .dl .dm{vertical-align:middle;margin:-3px 0 0 8px}
+body.down #v-map.far .dl .dm{display:none}
+.dqb{margin:0 2px 10px}
+</style>
+<style id="b42">
 /* b42（12/20）：スマホ・タブレットの「探す」画面で、ページのいちばん下（プライバシーポリシーなどのリンク）が、上に貼りついた地図の下にもぐって押せなかったのを直す。
    一覧（.sheet）と同じように、ページ下（.ft）も地図の上を通るようにする。上の余白 -32px は、一覧とのあいだの2つのすき間（16px×2。あいだに高さ0の .main がある）を詰めるため。PC（1100px以上）と、ほかの画面は変えない */
 @media (max-width:1099px){
@@ -1201,8 +1220,8 @@ try{keep=JSON.parse(localStorage.getItem('aitown-keeps')||'[]')||[]}catch(e){kee
 try{hist=JSON.parse(localStorage.getItem('aitown-hist')||'[]')||[]}catch(e){hist=[]}
 try{mine=JSON.parse(localStorage.getItem('aitown-uses')||'[]')||[]}catch(e){mine=[]}
 var bs=all('.b');
-var cond={r:false,f:false,a:false};
-function act(){return !!(q||cond.r||cond.f||cond.a)}
+var cond={r:false,f:false,a:false},dq='';/* dq＝マップの区画でしぼる（区画の名前。空なら、しぼらない） */
+function act(){return !!(q||dq||cond.r||cond.f||cond.a)}
 var UA=['chatgpt','gemini','copilot','claude','grok','deepseek','metaai'],US=['perplexity','genspark','aimode'];
 var UK={'写真を直す':[['beautyplus','canva'],'撮った写真を加工したり、写り込んだものや背景を消したりできるAIです。絵を一から作るAIとは別です。無料か有料かは機能ごとにちがい、くわしいページの「できること」に書いています。',true],'声で話す':[['cotomo','chatgpt','claude','grok','ozchat'],'声で話しかけると、声で返してくれるAIです。声の機能が無料かどうかはAIごとに違い、確かめられていないものもあります。くわしいページの「できること」に書いています。',true],'献立':[['delish','menew'].concat(UA),'献立づくりは、専用のアプリと、文章でやり取りできるAIでできます。'],'家計':[UA,'家計の見直しの相談は、文章でやり取りできるAIに頼めます。家計簿をつける専用のアプリは、まだ載せていません。'],'旅行':[UA.concat(US),'旅行の計画は、相談できるAIと、調べものが得意なAIに頼めます。'],'食事':[['asken'],'食べたものの記録と、カロリー・栄養の計算は、食事管理のアプリでできます。'],'勉強':[UA.concat(['notebook']),'分からないところの説明は、相談できるAIに頼めます。自分の資料を読み込ませて質問するなら、Gemini Notebook。'],'文面':[UA,'LINEやメールの文面は、相談できるAIに下書きを頼めます。'],'手続き':[US.concat(UA),'手続きや制度のことは、調べものが得意なAIと、相談できるAIで調べられます。答えは、役所などの公式の案内でも確かめてください。'],'雑談':[['charap','charai','cotomo','self','zeta','crushie','ozchat'].concat(UA),'雑談は、話し相手のAIと、相談できるAIでできます。話し相手のAIは、課金や年齢の条件があるものが多いので、くわしいページを見てください。']};
 Object.keys(UK).forEach(function(w){UK[w][0].forEach(function(id){if(D[id])D[id].k=(D[id].k||'')+' '+w})});
@@ -1223,8 +1242,9 @@ var cnt=function(k){var h=hay(D[k]);return t.filter(function(x){return h.indexOf
 if(ids.some(function(k){return cnt(k)===t.length}))qalt={t:t,all:true,use:t};
 else{var u=t.filter(function(x){return ids.some(function(k){return hay(D[k]).indexOf(x)>-1})});if(u.length)qalt={t:t,all:false,use:u}}}
 function qhit(d){if(!q)return true;var h=hay(d);if(!qalt)return h.indexOf(q)>-1;var n=qalt.use.filter(function(x){return h.indexOf(x)>-1}).length;return qalt.all?n===qalt.use.length:n>0}
-function unkHit(d){if(!qhit(d))return false;var u=0;if(cond.r){if(d.r==='u')u++;else if(d.r!=='y')return false}if(cond.f){if(d.f==='u')u++;else if(d.f!=='y')return false}if(cond.a&&d.a!=='y')return false;return u>0}
+function unkHit(d){if(dq&&d.d!==dq)return false;if(!qhit(d))return false;var u=0;if(cond.r){if(d.r==='u')u++;else if(d.r!=='y')return false}if(cond.f){if(d.f==='u')u++;else if(d.f!=='y')return false}if(cond.a&&d.a!=='y')return false;return u>0}
 function hit(d){
+if(dq&&d.d!==dq)return false;
 if(!qhit(d))return false;
 if(cond.r&&d.r!=='y')return false;
 if(cond.f&&d.f!=='y')return false;
@@ -1533,7 +1553,7 @@ var c=t.closest('.card');if(c)pick(c.dataset.id);
 var ltKey='',ltMax=30;
 function render(){
 qprep();newsDot();
-var ltn=0,lk=view+'|'+q+'|'+(cond.r?1:0)+(cond.f?1:0)+(cond.a?1:0);if(lk!==ltKey){ltKey=lk;ltMax=30}
+var ltn=0,lk=view+'|'+q+'|'+dq+'|'+(cond.r?1:0)+(cond.f?1:0)+(cond.a?1:0);if(lk!==ltKey){ltKey=lk;ltMax=30}
 $('nowbox').hidden=$('rankbox').hidden=(view!=='search'||act());
 var html='',n=0;
 var ids=Object.keys(D),uo=UK[q];if(uo)ids.sort(function(a,b){var x=uo[0].indexOf(a),y=uo[0].indexOf(b);return (x<0?999:x)-(y<0?999:y)});
@@ -1545,7 +1565,7 @@ if(view!=='mine'&&unkHit(d))uk.push(d.n);
 if(!hit(d))return;
 if(d.f==='e')endOnly.push(id);
 n++;var c=DC[d.d];
-if(d.lt){ltn++;if(ltn===1&&view!=='mine')html+='<p class="lth">かんたん掲載<small>公式ページを2回確かめて、同じだった内容だけを載せています</small></p>';if(ltn>ltMax)return}
+if(d.lt){ltn++;if(ltn===1&&view!=='mine')html+='<p class="lth">'+(dq?'「'+esc(dq)+'」のかんたん掲載':'かんたん掲載')+'<small>公式ページを2回確かめて、同じだった内容だけを載せています</small></p>';if(ltn>ltMax)return}
 html+=cardHtml(id,'card');
 });
 if(ltn>ltMax)html+='<button type="button" class="ltmore" id="ltmore">かんたん掲載をもっと見る（残り'+(ltn-ltMax)+'件）</button>';
@@ -1553,11 +1573,12 @@ var ukt=uk.length?(uk.slice(0,3).join('、')+(uk.length>3?' ほか'+(uk.length-3
 if(!n)html='<p class="empty">'+(view==='mine'&&!act()?'まだありません。くわしいページで「使ってる」を押すと、ここに並びます。':(ukt?'条件に合うと確かめられたAIは、まだありません。'+esc(ukt):'当てはまるAIがまだありません。「議事録」「英会話」「画像」のような短い言葉にするか、条件を外して試してください。上のボタンからも選べます。'))+'</p>';
 else if(ukt)html+='<p class="sm unkn">'+esc(ukt)+'</p>';
 if(q&&n&&endOnly.length===n){var eid=endOnly[0],cq=null;all('#chips .chip').forEach(function(c){if(!cq&&c.dataset.q&&D[eid].d.indexOf(c.dataset.q)>-1)cq=c.dataset.q});if(cq)html+='<p class="sugg">かわりを探すなら<button type="button" class="chip" data-sq="'+esc(cq)+'">いま使える「'+esc(D[eid].d)+'」のAIを見る</button></p>'}
-$('list').innerHTML=(view!=='mine'&&n&&q.indexOf(CB.video.chip)>-1?cbEntry('video'):'')+html;
+var dqb=(dq&&view!=='mine')?'<p class="sugg dqb"><button type="button" class="chip" data-dqx="1">すべてのAIに戻す</button></p>':'';/* 区画でしぼっているとき：外すボタン（どの区画かは、上の件数の文に出る） */
+$('list').innerHTML=dqb+(view!=='mine'&&n&&q.indexOf(CB.video.chip)>-1?cbEntry('video'):'')+html;
 $('list-h').textContent=view==='mine'?'あなたが使ってるAI':'AIの一覧';
 $('list-s').hidden=view==='mine';
 var m=0;bs.forEach(function(b){var d=D[b.dataset.id];var ok=d.x?!act():hit(d);b.classList.toggle('dim',!ok);b.classList.toggle('me',mine.indexOf(b.dataset.id)>-1);if(ok&&!d.x)m++});
-$('count').textContent=view==='mine'?(n+'件に「使ってる」を押しています。'):(act()?((view==='map'?m:n)?(qalt&&view!=='map'?'「'+qalt.use.join('」「')+'」で探しました。':'')+(view==='map'?m+'件が光っています。':n+'件が見つかりました。'):'当てはまるAIがまだありません。'):(function(){var ks=Object.keys(D).filter(function(k){return !D[k].x}),nl=ks.filter(function(k){return D[k].lt}).length,ne=ks.filter(function(k){return D[k].f==='e'}).length;return ks.length+'件が載っています（'+(nl?'くわしく調べた'+(ks.length-nl)+'件、かんたん掲載'+nl+'件。':'')+'うち'+ne+'件はサービス終了）。'})());
+$('count').textContent=view==='mine'?(n+'件に「使ってる」を押しています。'):(act()?((dq?'「'+dq+'」の区画です。':'')+((view==='map'?m:n)?(qalt&&view!=='map'?'「'+qalt.use.join('」「')+'」で探しました。':'')+(view==='map'?m+'件が光っています。':n+'件が見つかりました。'):'当てはまるAIがまだありません。')):(function(){var ks=Object.keys(D).filter(function(k){return !D[k].x}),nl=ks.filter(function(k){return D[k].lt}).length,ne=ks.filter(function(k){return D[k].f==='e'}).length;return ks.length+'件が載っています（'+(nl?'くわしく調べた'+(ks.length-nl)+'件、かんたん掲載'+nl+'件。':'')+'うち'+ne+'件はサービス終了）。'})());
 }
 function show(id,open,el){
 var d=D[id];if(!d)return;cur=id;
@@ -1583,7 +1604,7 @@ if(open)panel.classList.add('open');
 }
 function setView(v){
 var st0=document.getElementById('stage'),vis=!!(st0&&st0.offsetParent!==null);
-if(v==='mine')v='list';if(['search','map','list','news','hist'].indexOf(v)<0)v='search';view=v;closeShop();
+if(v==='mine')v='list';if(['search','map','list','news','hist'].indexOf(v)<0)v='search';if(v!=='search')dq='';view=v;closeShop();
 $('v-map').hidden=false;$('v-list').hidden=false;var vm0=$('v-map'),was=isTown(),keep=vis?nearD():(mapMem.ok?mapMem.d:0),con=document.querySelector('#chips .chip.on');if(vis&&v==='map'&&!was&&(!con||!con.dataset.q)&&vm0.scrollLeft<8)keep=0;document.body.dataset.view=v;document.body.classList.toggle('down',v==='map');var gt=document.getElementById('grabt');if(gt)gt.textContent=v==='map'?'一覧に戻す':'マップを大きく見る';var tb=document.getElementById('tolist');if(tb)tb.hidden=v!=='map';if(!vis&&mapMem.ok&&mapMem.town===isTown()){var mm=mapMem,m0;fitMap(null);if(isTown()&&mm.T){m0=mapMid();zan++;townShow(mm.T[0],mm.T[1],Math.max(TW.zMin,Math.min(1.4,mm.z)),m0[0],m0[1])}else{vm0.scrollLeft=mm.l;vm0.scrollTop=mm.t}}else fitMap(!vis||was!==(v==='map')?keep:null);
 all('.tab').forEach(function(t){if(t.dataset.v===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
 render();xRender();
@@ -1647,13 +1668,13 @@ all('.rk').forEach(function(r){r.addEventListener('click',function(){pick(r.data
 $('close').addEventListener('click',function(){panel.classList.remove('open')});
 $('p-use').addEventListener('click',toggleUse);
 $('q').addEventListener('input',function(){
-var v=this.value;q=v.trim().toLowerCase();all('#chips .chip').forEach(function(c){c.classList.toggle('on',c.dataset.q===v)});render();
+var v=this.value;q=v.trim().toLowerCase();dq='';all('#chips .chip').forEach(function(c){c.classList.toggle('on',c.dataset.q===v)});render();
 });
-$('list').addEventListener('click',function(ev){var b=ev.target.closest('[data-sq]');if(!b)return;var c=document.querySelector('#chips .chip[data-q="'+b.dataset.sq+'"]');if(c){c.click();try{$('list').scrollIntoView({block:'start'})}catch(e){}}});
+$('list').addEventListener('click',function(ev){if(ev.target.closest('[data-dqx]')){dq='';all('#chips .chip').forEach(function(c){c.classList.toggle('on',c.dataset.q==='')});render();return}var b=ev.target.closest('[data-sq]');if(!b)return;var c=document.querySelector('#chips .chip[data-q="'+b.dataset.sq+'"]');if(c){c.click();try{$('list').scrollIntoView({block:'start'})}catch(e){}}});
 $('chips').addEventListener('click',function(ev){
 var c=ev.target.closest('.chip');if(!c)return;
 all('#chips .chip').forEach(function(x){x.classList.toggle('on',x===c)});
-$('q').value=c.dataset.q;q=c.dataset.q.toLowerCase();render();
+$('q').value=c.dataset.q;q=c.dataset.q.toLowerCase();dq='';render();
 });
 $('conds').addEventListener('click',function(ev){
 var c=ev.target.closest('.chip');if(!c)return;
@@ -1721,6 +1742,14 @@ if(isTown()){if(TW.z>=TW.far)mapGo(all('#city .d')[0],true);return}
 vm.scrollTo({left:0,top:0,behavior:calmed()?'auto':'smooth'});}
 $('chips').addEventListener('click',function(ev){var c=ev.target.closest('.chip');if(c)setTimeout(function(){slideMap(c.dataset.q)},0)});
 function go(v){setView(v);try{location.hash=v}catch(e){}}
+/* b42：区画の名前のそばに「ほかに◯件」（その区画の、かんたん掲載の件数）。押すと、その区画だけの一覧に行く。区画の名前は、建物のデータ（D の d）から取る（英語版では aria-label が訳されるため） */
+(function(){var cnt={};Object.keys(D).forEach(function(k){var d=D[k];if(d.lt&&!d.x)cnt[d.d]=(cnt[d.d]||0)+1});
+all('#city .d').forEach(function(sec){var b=sec.querySelector('.b'),l=sec.querySelector('.dl');if(!b||!l||!D[b.dataset.id])return;var dn=D[b.dataset.id].d,n=cnt[dn]||0;if(!n)return;
+var m=document.createElement('button');m.type='button';m.className='dm';m.textContent='ほかに'+n+'件';m.setAttribute('aria-label','「'+dn+'」のかんたん掲載'+n+'件を一覧で見る');m._d=dn;l.insertBefore(m,l.querySelector('span'))})})();
+$('city').addEventListener('click',function(ev){var m=ev.target.closest('.dm');if(!m)return;ev.stopPropagation();ev.preventDefault();
+var i=$('q');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));dq=m._d;all('#chips .chip').forEach(function(c){c.classList.remove('on')});
+peekHide();panel.classList.remove('open');go('search');
+setTimeout(function(){var e=document.querySelector('#list .lth')||document.querySelector('#list .dqb')||$('list');if(!e)return;var y=e.getBoundingClientRect().top+window.scrollY-(window.innerWidth<1100?150:110);window.scrollTo({top:Math.max(0,y),behavior:calmed()?'auto':'smooth'})},80)});
 var gy=null;
 $('grab').addEventListener('pointerdown',function(e){gy=e.clientY});
 window.addEventListener('pointerup',function(e){if(gy===null)return;var dy=e.clientY-gy;gy=null;var down=document.body.classList.contains('down');
