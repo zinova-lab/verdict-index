@@ -593,7 +593,8 @@ body.down #v-map.tiny .dl .lf{display:none}body.down #v-map.tiny .dl .ls{display
 </details>
 <details class="ft-d"><summary>マップの見方</summary>
 <p>高くて色の濃い建物は利用の調査データがあるAI、低くて色の薄い建物はまだ数字がないAI、黄色い印はあなたが「使ってる」を押したAIです。高さは2段階だけで、人気の順位ではありません。</p>
-<p>マップに建っているのは、くわしく調べたAIです。かんたん掲載のAIは、マップには建っていません。区画の名前のそばにある「ほかに◯件」を押すと、一覧で見られます。</p>
+<p>名札のある建物は、くわしく調べたAIです。かんたん掲載のAIは、「マップ」の画面で、名札のない小さい建物として建っています。小さい建物を押すと、名前とカードが出ます。</p>
+<p>はじめの画面の小さいマップには、小さい建物は出ません。区画の名前のそばにある「ほかに◯件」を押すと、一覧で見られます。</p>
 </details>
 <details class="ft-d"><summary>ホーム画面に追加する方法</summary>
 <p>ホーム画面に追加すると、アプリのように開けます。iPhoneは共有ボタンから、Androidはブラウザのメニューから、「ホーム画面に追加」を選びます。</p>
@@ -1012,6 +1013,22 @@ body.down #v-map .dl .dm{vertical-align:middle;margin:-3px 0 0 8px}
 body.down #v-map.far .dl .dm{display:none}
 .dqb{margin:0 2px 10px}
 </style>
+<style id="b43">
+/* b43（2026-12-26）かんたん掲載を、小さい建物（.b.q）としてマップに建てる。
+   ・建つのは、マップを大きく見る表示（body.down）だけ。はじめの画面の小さいマップでは出さない（区画が大きくなり、名前が一覧の下にもぐるため）。
+   ・1マスに4つ（2×2）。幅32px。名札は出さない。押した建物と、マウスを乗せた建物だけ、名札を出す。
+   ・区画は、入る大きさまで広げる（--tn。JS が決める）。街の土台と置き場所も、JS が決める（#city.tq が付いたときだけ効く）。 */
+.b.q{display:none;--qs:32px;--qa:9.24px;--qv:18.48px;width:var(--qs);left:calc(var(--m)*var(--u) + (var(--i) - var(--j))*var(--u) - var(--qs)/2);top:calc(96px + (var(--i) + var(--j))*var(--v) + var(--qa) - var(--h))}
+body.down #v-map .b.q{display:block}
+.b.q .bx{clip-path:polygon(50% 0,100% var(--qa),100% calc(100% - var(--qa)),50% 100%,0 calc(100% - var(--qa)),0 var(--qa));background:conic-gradient(from 300deg at 50% var(--qv),var(--t) 0 120deg,var(--r) 120deg 240deg,var(--l) 240deg 360deg);opacity:.62}
+.b.q .nm{display:none}
+.b.q.sel{z-index:3}
+.b.q.sel .bx{opacity:1}
+.b.q.sel .nm{display:block}
+@media (hover:hover){.b.q:hover{z-index:4}.b.q:hover .bx{opacity:1}.b.q:hover .nm{display:block}}
+.b.q.me::after{top:1px;width:8px;height:8px;margin-left:-4px}
+body.down #v-map .tq .d{--n:var(--tn)!important;--m:var(--tn)!important;--on:var(--to)!important;--om:var(--to)!important}
+</style>
 <style id="b42">
 /* b42（12/20）：スマホ・タブレットの「探す」画面で、ページのいちばん下（プライバシーポリシーなどのリンク）が、上に貼りついた地図の下にもぐって押せなかったのを直す。
    一覧（.sheet）と同じように、ページ下（.ft）も地図の上を通るようにする。上の余白 -32px は、一覧とのあいだの2つのすき間（16px×2。あいだに高さ0の .main がある）を詰めるため。PC（1100px以上）と、ほかの画面は変えない */
@@ -1219,6 +1236,26 @@ var panel=$('panel'),cur='chatgpt',mine=[],keep=[],hist=[],view='search',q='';
 try{keep=JSON.parse(localStorage.getItem('aitown-keeps')||'[]')||[]}catch(e){keep=[]}
 try{hist=JSON.parse(localStorage.getItem('aitown-hist')||'[]')||[]}catch(e){hist=[]}
 try{mine=JSON.parse(localStorage.getItem('aitown-uses')||'[]')||[]}catch(e){mine=[]}
+/* b43：かんたん掲載を、小さい建物としてマップに建てる。区画ごとに、空いているマスへ、奥（上の角）から順に、1マス4つずつ並べる。
+   区画は、入る大きさまで広げる（--tn）。大きい建物（くわしく調べたAI）の場所と順番は変えない。小さい建物は、奥のものから先に描かれる位置に差し込む。
+   区画の名前は、建物のデータ（D の d）から取る。QT＝区画ごとの大きさ（マスの数）。QT.q＝小さい建物の数。 */
+var QT=(function(){var by={},S=[],nq=0;
+Object.keys(D).forEach(function(k){var d=D[k];if(d.lt&&!d.x)(by[d.d]=by[d.d]||[]).push(k)});
+all('#city .d').forEach(function(sec){
+var big=[].slice.call(sec.querySelectorAll('.b')),n0=parseInt(sec.style.getPropertyValue('--n'),10)||2,ref=sec.querySelector('.dl');
+if(!big.length||!ref||!D[big[0].dataset.id]){S.push(n0);return}
+var ids=by[D[big[0].dataset.id].d]||[],occ={},no=0,N=n0,free=[],ci,cj,k=0,cubes=[];
+big.forEach(function(b){var i=parseFloat(b.style.getPropertyValue('--i')),j=parseFloat(b.style.getPropertyValue('--j')),key=Math.floor(i)+','+Math.floor(j);b._k=i+j;if(!occ[key]){occ[key]=1;no++}});
+while(4*(N*N-no)<ids.length)N++;
+for(ci=0;ci<N;ci++)for(cj=0;cj<N;cj++)if(!occ[ci+','+cj])free.push([ci,cj]);
+free.sort(function(a,b){return Math.max(a[0],a[1])-Math.max(b[0],b[1])||(a[0]+a[1])-(b[0]+b[1])||Math.abs(a[0]-a[1])-Math.abs(b[0]-b[1])||a[0]-b[0]});
+free.forEach(function(c){[[.25,.25],[.75,.25],[.25,.75],[.75,.75]].forEach(function(o){if(k>=ids.length)return;var id=ids[k++],e=document.createElement('button');
+e.type='button';e.className='b q';e.dataset.id=id;e.setAttribute('aria-label',D[id].n);e.style.cssText='--i:'+(c[0]+o[0])+';--j:'+(c[1]+o[1])+';--h:28px';e._k=c[0]+o[0]+c[1]+o[1];
+e.innerHTML='<i class="bx"></i><b class="nm"></b>';e.lastChild.textContent=D[id].n;cubes.push(e)})});
+cubes.sort(function(a,b){return a._k-b._k});
+cubes.forEach(function(e){var r=null,x;for(x=0;x<big.length;x++)if(big[x]._k>e._k){r=big[x];break}sec.insertBefore(e,r||ref)});
+nq+=cubes.length;sec.style.setProperty('--tn',N);sec.style.setProperty('--to',N%2?'28px':'0px');S.push(N)});
+S.q=nq;return S})();
 var bs=all('.b');
 var cond={r:false,f:false,a:false},dq='';/* dq＝マップの区画でしぼる（区画の名前。空なら、しぼらない） */
 function act(){return !!(q||dq||cond.r||cond.f||cond.a)}
@@ -1605,32 +1642,45 @@ if(open)panel.classList.add('open');
 function setView(v){
 var st0=document.getElementById('stage'),vis=!!(st0&&st0.offsetParent!==null);
 if(v==='mine')v='list';if(['search','map','list','news','hist'].indexOf(v)<0)v='search';if(v!=='search')dq='';view=v;closeShop();
-$('v-map').hidden=false;$('v-list').hidden=false;var vm0=$('v-map'),was=isTown(),keep=vis?nearD():(mapMem.ok?mapMem.d:0),con=document.querySelector('#chips .chip.on');if(vis&&v==='map'&&!was&&(!con||!con.dataset.q)&&vm0.scrollLeft<8)keep=0;document.body.dataset.view=v;document.body.classList.toggle('down',v==='map');var gt=document.getElementById('grabt');if(gt)gt.textContent=v==='map'?'一覧に戻す':'マップを大きく見る';var tb=document.getElementById('tolist');if(tb)tb.hidden=v!=='map';if(!vis&&mapMem.ok&&mapMem.town===isTown()){var mm=mapMem,m0;fitMap(null);if(isTown()&&mm.T){m0=mapMid();zan++;townShow(mm.T[0],mm.T[1],Math.max(TW.zMin,Math.min(1.4,mm.z)),m0[0],m0[1])}else{vm0.scrollLeft=mm.l;vm0.scrollTop=mm.t}}else fitMap(!vis||was!==(v==='map')?keep:null);
+$('v-map').hidden=false;$('v-list').hidden=false;var vm0=$('v-map'),was=isTown(),keep=vis?nearD():(mapMem.ok?mapMem.d:0),con=document.querySelector('#chips .chip.on');if(vis&&v==='map'&&!was&&(!con||!con.dataset.q)&&vm0.scrollLeft<8)keep=0;document.body.dataset.view=v;document.body.classList.toggle('down',v==='map');dmText();var gt=document.getElementById('grabt');if(gt)gt.textContent=v==='map'?'一覧に戻す':'マップを大きく見る';var tb=document.getElementById('tolist');if(tb)tb.hidden=v!=='map';if(!vis&&mapMem.ok&&mapMem.town===isTown()){var mm=mapMem,m0;fitMap(null);if(isTown()&&mm.T){m0=mapMid();zan++;townShow(mm.T[0],mm.T[1],Math.max(TW.zMin,Math.min(2,mm.z)),m0[0],m0[1])}else{vm0.scrollLeft=mm.l;vm0.scrollTop=mm.t}}else fitMap(!vis||was!==(v==='map')?keep:null);
 all('.tab').forEach(function(t){if(t.dataset.v===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
 render();xRender();
 }
 $('now').innerHTML=Object.keys(D).filter(function(id){return D[id].r==='y'&&!D[id].lt}).map(function(id){var d=D[id],w=(d.ln||[]).filter(function(l){return l[0]==='w'})[0];return '<div class="nw"><button type="button" class="nb" data-id="'+id+'"><b>'+esc(d.n)+'</b><span>'+esc(gs(d))+'</span><span class="cn">'+esc(d.rn)+'</span></button>'+(w?'<a class="ng" href="'+esc(w[1])+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(d.n)+'の公式サイトを開く（別の画面）">公式を開く ↗<small>'+esc(w[2]).replace(/\./g,'.<wbr>')+'</small></a>':'')+'</div>'}).join('');
 $('now').addEventListener('click',function(ev){var b=ev.target.closest('.nb');if(b)pick(b.dataset.id)});
 var TW={N:17,T:16,u:56,v:32.33,far:.7,z:1,zMin:.2,zMax:1,px:0,pt:0,pb:0,on:false,d:0,at:[[5,5],[1.5,5.5],[5.5,1.5],[1,9],[1.5,1.5],[10,10],[9,2],[7.5,13.75],[14,1.5],[9.5,5.5],[13,5.5],[5.5,9.5]]};
+/* b43：小さい建物があるときは、街の土台の大きさ（TW.N）と区画の置き場所（TW.at）を、区画の大きさ（QT）から決め直す。
+   並びは、これまでの街と同じ 3段×4列（区画の順番＝画面に書いてある順の番号）。すき間 2.1マス（1.9 だと、プログラミングの名前が、語学の建物の名札に重なった）。
+   区画の名前は下に出す。動画・音楽（4番）だけは上（下に出すと、相談するの建物の名札に重なる）。全体を見る小さい表示では、どの区画も上に出す。 */
+(function(){var rows=[[4,2,6,8],[1,0,9,10],[3,11,5,7]],G=2.1,MG=1.5,S=QT,up=[4];if(!S.q||S.length!==12)return;
+var rw=rows.map(function(r){return r.reduce(function(a,i){return a+S[i]},0)+G*(r.length-1)}),rh=rows.map(function(r){return Math.max.apply(null,r.map(function(i){return S[i]}))}),
+Wd=Math.max.apply(null,rw),Ht=rh.reduce(function(a,b){return a+b},0)+G*(rows.length-1),NN=Math.ceil(Math.max(Wd,Ht)+2*MG),y=(NN-Ht)/2;
+rows.forEach(function(r,ri){var x=(NN-rw[ri])/2;r.forEach(function(i){TW.at[i]=[Math.round(x*100)/100,Math.round((y+(rh[ri]-S[i])/2)*100)/100];x+=S[i]+G});y+=rh[ri]+G});
+TW.N=NN;$('city').classList.add('tq');all('#city .d').forEach(function(d,i){d.classList.toggle('up',up.indexOf(i)>-1)})})();
 TW.W=2*TW.N*TW.u;TW.H=2*TW.N*TW.v;
 var ZLEG=(function(){try{var pr=document.createElement('i');pr.style.cssText='position:absolute;left:0;top:0;width:100px;height:1px;zoom:2;visibility:hidden;pointer-events:none';document.body.appendChild(pr);var w=pr.getBoundingClientRect().width;document.body.removeChild(pr);return w<150}catch(e){return false}})();
-(function(){var c=$('city'),u=TW.u,v=TW.v,N=TW.N,T=TW.T,W=TW.W,H=TW.H,g='',k,t;
-all('#city .d').forEach(function(d,i){var p=TW.at[i]||[0,0],n=parseFloat(d.style.getPropertyValue('--n'))||2;
-d.style.setProperty('--tx',(W/2+(p[0]-p[1])*u-n*u).toFixed(1)+'px');d.style.setProperty('--ty',((p[0]+p[1])*v-96).toFixed(1)+'px');d.style.setProperty('--tz',Math.round((p[0]+p[1])*2));d.dataset.pos=['c','u','u','l','u','b','r','b','r','b','r','b'][i]||'b';d._c=[W/2+(p[0]-p[1])*u,(p[0]+p[1]+n)*v]});
+(function(){var c=$('city'),u=TW.u,v=TW.v,N=TW.N,T=TW.T,W=TW.W,H=TW.H,g='',k,t,tq=c.classList.contains('tq'),xl=W,xr=0,cut=0;
+all('#city .d').forEach(function(d,i){var p=TW.at[i]||[0,0],n=parseFloat(d.style.getPropertyValue('--tn'))||parseFloat(d.style.getPropertyValue('--n'))||2;
+d.style.setProperty('--tx',(W/2+(p[0]-p[1])*u-n*u).toFixed(1)+'px');d.style.setProperty('--ty',((p[0]+p[1])*v-96).toFixed(1)+'px');d.style.setProperty('--tz',Math.round((p[0]+p[1])*2));d.dataset.pos=tq?'u':(['c','u','u','l','u','b','r','b','r','b','r','b'][i]||'b');d._c=[W/2+(p[0]-p[1])*u,(p[0]+p[1]+n)*v];d._t=(p[0]+p[1])*v;xl=Math.min(xl,W/2+(p[0]-p[1]-n)*u);xr=Math.max(xr,W/2+(p[0]+n-p[1])*u)});
+if(tq)cut=Math.max(0,Math.round(Math.min(xl,W-xr)-1.5*u));TW.vw=W-2*cut;
 function f(x){return x.toFixed(1)}
 for(k=1;k<N*2;k++){t=k/2;g+='M'+f(W/2+t*u)+' '+f(t*v)+'L'+f(W/2+(t-N)*u)+' '+f((t+N)*v)+'M'+f(W/2-t*u)+' '+f(t*v)+'L'+f(W/2+(N-t)*u)+' '+f((t+N)*v)}
 var el=document.createElement('i');el.className='town';el.setAttribute('aria-hidden','true');
-el.innerHTML='<svg width="'+W+'" height="'+f(H+T)+'" viewBox="0 0 '+W+' '+f(H+T)+'"><polygon points="0,'+f(H/2)+' '+W/2+','+f(H)+' '+W/2+','+f(H+T)+' 0,'+f(H/2+T)+'" fill="#2A3136"/><polygon points="'+W+','+f(H/2)+' '+W/2+','+f(H)+' '+W/2+','+f(H+T)+' '+W+','+f(H/2+T)+'" fill="#1F2529"/><polygon points="'+W/2+',0 '+W+','+f(H/2)+' '+W/2+','+f(H)+' 0,'+f(H/2)+'" fill="#14181B"/><path d="'+g+'" stroke="rgba(140,210,255,.06)" stroke-width="1" fill="none"/><polygon class="te" points="'+W/2+',0 '+W+','+f(H/2)+' '+W/2+','+f(H)+' 0,'+f(H/2)+'" fill="none" stroke="#3A4248" stroke-width="1.5"/></svg><b>Dumera</b>';
+/* b43：土台は、左右の角を cut だけ切った六角形（cut＝0 なら、これまでのひし形）。切り口は、見る向きと同じ向きの面なので、横の面は描かない */
+var cq=cut*H/W,tp=W/2+',0 '+(W-cut)+','+f(H/2-cq)+' '+(W-cut)+','+f(H/2+cq)+' '+W/2+','+f(H)+' '+cut+','+f(H/2+cq)+' '+cut+','+f(H/2-cq);
+el.innerHTML='<svg width="'+W+'" height="'+f(H+T)+'" viewBox="0 0 '+W+' '+f(H+T)+'"><defs><clipPath id="twc"><polygon points="'+tp+'"/></clipPath></defs><polygon points="'+cut+','+f(H/2+cq)+' '+W/2+','+f(H)+' '+W/2+','+f(H+T)+' '+cut+','+f(H/2+cq+T)+'" fill="#2A3136"/><polygon points="'+(W-cut)+','+f(H/2+cq)+' '+W/2+','+f(H)+' '+W/2+','+f(H+T)+' '+(W-cut)+','+f(H/2+cq+T)+'" fill="#1F2529"/><polygon points="'+tp+'" fill="#14181B"/><path d="'+g+'" stroke="rgba(140,210,255,.06)" stroke-width="1" fill="none" clip-path="url(#twc)"/><polygon class="te" points="'+tp+'" fill="none" stroke="#3A4248" stroke-width="1.5"/></svg><b>Dumera</b>';
 c.appendChild(el)})();
 function isTown(){return document.body.classList.contains('down')}
+/* b43：区画のボタンの文字。小さい建物が建っている表示では「◯件を一覧で見る」、はじめの画面の小さいマップでは「ほかに◯件」 */
+function dmText(){var tw=isTown()&&$('city').classList.contains('tq');all('#city .dm').forEach(function(m){var t=tw?m._n+'件を一覧で見る':'ほかに'+m._n+'件';if(m.textContent!==t)m.textContent=t})}
 function calmed(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)}
 function cz(){return parseFloat($('city').style.zoom)||1}
 function vrc(el){var r=el.getBoundingClientRect(),k=ZLEG?cz():1;return {left:r.left*k,top:r.top*k,right:r.right*k,bottom:r.bottom*k,width:r.width*k,height:r.height*k}}
 function mapMid(){var r=$('v-map').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2+24]}
-function townLim(){var vm=$('v-map'),cw=vm.clientWidth,ch=vm.clientHeight;TW.zMax=Math.max(.75,Math.min(1.15,cw/350,(ch-90)/350));TW.zMin=Math.min(TW.zMax,Math.max(.12,Math.min((cw-16)/TW.W,(ch-100)/(TW.H+TW.T))))}
+function townLim(){var vm=$('v-map'),cw=vm.clientWidth,ch=vm.clientHeight;TW.zMax=Math.max(.75,Math.min(1.15,cw/350,(ch-90)/350));TW.zMin=Math.min(TW.zMax,Math.max(.09,Math.min((cw-16)/(TW.vw||TW.W),(ch-100)/(TW.H+TW.T))))}
 function townLay(z){var vm=$('v-map'),c=$('city'),cw=vm.clientWidth,ch=vm.clientHeight,far=z<TW.far;TW.z=z;TW.px=Math.max(60,cw/2-40);TW.pt=Math.max(60,ch/2-40);TW.pb=Math.max(330,ch/2);
 c.style.zoom=z.toFixed(4);c.style.setProperty('--px',(TW.px/z).toFixed(2)+'px');c.style.setProperty('--py',(TW.pt/z).toFixed(2)+'px');c.style.setProperty('--cw',(TW.W+2*TW.px/z).toFixed(2)+'px');c.style.setProperty('--ch',(TW.H+TW.T+(TW.pt+TW.pb)/z).toFixed(2)+'px');
-c.style.setProperty('--ls',far?Math.min(4.4,12/(14*z)).toFixed(3):'1');vm.classList.toggle('far',far);vm.classList.toggle('tiny',z<.36);
+c.style.setProperty('--ls',far?Math.min(7.5,(z<.118?10:12)/(14*z)).toFixed(3):'1');/* b43：全体を見る表示の、区画の名前。画面で12pxほど。幅の狭いスマホ（街がとても小さくなる）では10px（12pxだと、名前どうしが重なる） */vm.classList.toggle('far',far);vm.classList.toggle('tiny',z<.36);
 var zb=document.getElementById('mzoom');if(zb&&zb.dataset.far!==String(far)){zb.dataset.far=String(far);zb.textContent=far?'＋ 近くで見る':'− 全体を見る';zb.setAttribute('aria-label',far?'マップを近くで見る':'マップ全体を見る')}}
 function townPt(x,y){var vm=$('v-map'),r=vm.getBoundingClientRect();return [(vm.scrollLeft+x-r.left-TW.px)/TW.z,(vm.scrollTop+y-r.top-TW.pt)/TW.z]}
 function townShow(tx,ty,z,x,y){var vm=$('v-map'),r=vm.getBoundingClientRect();townLay(z);vm.scrollLeft=TW.px+tx*z-(x-r.left);vm.scrollTop=TW.pt+ty*z-(y-r.top);memo()}
@@ -1639,7 +1689,8 @@ function zoomTo(z1,tx,ty){var vm=$('v-map'),r=vm.getBoundingClientRect(),z0=TW.z
 if(calmed()||(Math.abs(z1-z0)<.004&&Math.abs(x0-m[0])+Math.abs(y0-m[1])<2)){townShow(tx,ty,z1,m[0],m[1]);return}
 function step(ts){if(id!==zan)return;if(t0===null)t0=ts;var q=Math.min(1,(ts-t0)/340),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;townShow(tx,ty,z0*Math.pow(z1/z0,e),x0+(m[0]-x0)*e,y0+(m[1]-y0)*e);if(q<1)requestAnimationFrame(step)}
 requestAnimationFrame(step)}
-function townD(i,smooth){var d=all('#city .d')[i];if(!d)return;TW.d=i;var far=TW.z<TW.far,z=far?TW.zMax:TW.z,m;if(smooth)zoomTo(z,d._c[0],d._c[1]-18);else{zan++;m=mapMid();townShow(d._c[0],d._c[1]-18,z,m[0],m[1])}}
+/* b43：名前を上に出している区画（.up）は、名前が種類のボタンの下に隠れないように、見る位置を少し上にずらす */
+function townD(i,smooth){var d=all('#city .d')[i];if(!d)return;TW.d=i;var far=TW.z<TW.far,z=far?TW.zMax:TW.z,m,ty=d._c[1]-18,lm;if(d.classList.contains('up')){lm=d._t-122+(mapMid()[1]-$('v-map').getBoundingClientRect().top-66)/z;if(lm<ty)ty=lm}if(smooth)zoomTo(z,d._c[0],ty);else{zan++;m=mapMid();townShow(d._c[0],ty,z,m[0],m[1])}}
 function townAll(){TW.d=nearD();peekHide();zoomTo(TW.zMin,TW.W/2,(TW.H+TW.T)/2)}
 function nearD(){var vm=$('v-map'),r=vm.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,tw=isTown()&&TW.on,bi=0,bd=1e12;all('#city .d').forEach(function(d,i){var x,y,q;if(tw){x=r.left+TW.px+d._c[0]*TW.z-vm.scrollLeft;y=r.top+TW.pt+d._c[1]*TW.z-vm.scrollTop}else{q=vrc(d);x=q.left+q.width/2;y=cy}var k=(x-cx)*(x-cx)+(y-cy)*(y-cy);if(k<bd){bd=k;bi=i}});return bi}
 function mapGo(d,smooth){var vm=$('v-map');if(isTown()){townD(Array.prototype.indexOf.call(all('#city .d'),d),smooth);return}
@@ -1651,7 +1702,7 @@ if(dx||dy)vm.scrollBy({left:dx,top:dy,behavior:calmed()?'auto':'smooth'})}
 function fitMap(keep){var st=document.getElementById('stage'),c=$('city'),vm=$('v-map');if(!st||!c||!st.clientHeight)return;var ds=all('#city .d');
 if(isTown()){var oMin=TW.zMin,oMax=TW.zMax,z=TW.z,m=mapMid(),t=TW.on?townPt(m[0],m[1]):null;townLim();
 if(!TW.on||typeof keep==='number'){TW.on=true;townLay(TW.zMax);townD(typeof keep==='number'?keep:0,false);return}
-z=Math.abs(z-oMin)<.004?TW.zMin:(Math.abs(z-oMax)<.004?TW.zMax:Math.max(TW.zMin,Math.min(1.4,z)));m=mapMid();zan++;townShow(t[0],t[1],z,m[0],m[1]);return}
+z=Math.abs(z-oMin)<.004?TW.zMin:(Math.abs(z-oMax)<.004?TW.zMax:Math.max(TW.zMin,Math.min(2,z)));m=mapMid();zan++;townShow(t[0],t[1],z,m[0],m[1]);return}
 TW.on=false;zan++;vm.classList.remove('far');vm.classList.remove('tiny');
 var rx=vm.scrollWidth>vm.clientWidth?(vm.scrollLeft+vm.clientWidth/2)/vm.scrollWidth:.5;
 c.style.zoom=Math.max(.6,Math.min(1.35,(st.clientHeight-106)/414)).toFixed(3);
@@ -1661,7 +1712,7 @@ window.addEventListener('resize',function(){fitMap()});
 var mapMem={ok:false,l:0,t:0,town:false,d:0,z:1,T:null};
 function memo(){var vm=$('v-map');if(!vm.clientHeight)return;var tw=isTown(),m;if(tw&&!TW.on)return;m=mapMid();mapMem={ok:true,town:tw,l:vm.scrollLeft,t:vm.scrollTop,d:nearD(),z:TW.z,T:tw?townPt(m[0],m[1]):null}}
 $('v-map').addEventListener('scroll',memo,{passive:true});
-function peekHide(){var p=$('peek');if(p&&!p.hidden){p.hidden=true;p.innerHTML=''}}
+function peekHide(){var p=$('peek');if(p&&!p.hidden){p.hidden=true;p.innerHTML=''}all('#city .b.q.sel').forEach(function(b){b.classList.remove('sel')})}/* b43：カードを閉じたら、小さい建物の名札も消す */
 $('city').addEventListener('click',function(ev){var b=ev.target.closest('.b');if(!b)return;var id=b.dataset.id;if(D[id].x){show(id,true,b);return}show(id,false,b);var pe=$('peek');pe.innerHTML=cardHtml(id,'card')+'<button type="button" class="pkx" id="peekx" aria-label="このカードを閉じる">×</button>';pe.hidden=false;mapSee(b);});
 $('list').addEventListener('click',function(ev){if(ev.target.closest('#ltmore')){ltMax+=60;render();return}var c=ev.target.closest('.card');if(c)pick(c.dataset.id)});
 all('.rk').forEach(function(r){r.addEventListener('click',function(){pick(r.dataset.id)})});
@@ -1708,7 +1759,7 @@ if(!isTown()||!TW.on||TW.z>=TW.far)return;e.stopPropagation();e.preventDefault()
 var t=townPt(e.clientX,e.clientY),bi=-1,bd=1e12;all('#city .d').forEach(function(d,i){var k=Math.pow(d._c[0]-t[0],2)+Math.pow(d._c[1]-t[1],2);if(k<bd){bd=k;bi=i}});
 if(bi>-1&&Math.abs(t[0]-TW.W/2)/(TW.W/2)+Math.abs(t[1]-TW.H/2)/(TW.H/2)<=1.08)townD(bi,true)},true);
 var pin=null;
-function lim(z){return Math.max(TW.zMin,Math.min(1.4,z))}
+function lim(z){return Math.max(TW.zMin,Math.min(2,z))}
 vm.addEventListener('touchstart',function(e){if(!isTown()||!TW.on||e.touches.length!==2){pin=null;return}var a=e.touches[0],b=e.touches[1];zan++;peekHide();pin={d:Math.max(10,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),z:TW.z,t:townPt((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)}},{passive:true});
 vm.addEventListener('touchmove',function(e){if(!pin||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();var a=e.touches[0],b=e.touches[1];townShow(pin.t[0],pin.t[1],lim(pin.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pin.d),(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)},{passive:false});
 vm.addEventListener('touchend',function(e){if(e.touches.length<2)pin=null},{passive:true});
@@ -1735,7 +1786,7 @@ tm.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'}
 window.addEventListener('scroll',function(){tm.hidden=!(window.scrollY>stage.offsetHeight*0.7)},{passive:true});
 /* 区のチップを押すと、街も当てはまる区まで横に動く */
 function slideMap(q){var vm=$('v-map'),best=null,bn=0;
-if(q)all('#city .d').forEach(function(d){var n=d.querySelectorAll('.b:not(.dim)').length;if(n&&(d.getAttribute('aria-label')||'').indexOf(q)>-1)n+=100;if(n>bn){bn=n;best=d}});
+if(q)all('#city .d').forEach(function(d){var n=d.querySelectorAll(isTown()?'.b:not(.dim)':'.b:not(.dim):not(.q)').length;if(n&&(d.getAttribute('aria-label')||'').indexOf(q)>-1)n+=1000;if(n>bn){bn=n;best=d}});
 if(q&&!best)return;
 if(best){mapGo(best,true);return}
 if(isTown()){if(TW.z>=TW.far)mapGo(all('#city .d')[0],true);return}
@@ -1745,11 +1796,16 @@ function go(v){setView(v);try{location.hash=v}catch(e){}}
 /* b42：区画の名前のそばに「ほかに◯件」（その区画の、かんたん掲載の件数）。押すと、その区画だけの一覧に行く。区画の名前は、建物のデータ（D の d）から取る（英語版では aria-label が訳されるため） */
 (function(){var cnt={};Object.keys(D).forEach(function(k){var d=D[k];if(d.lt&&!d.x)cnt[d.d]=(cnt[d.d]||0)+1});
 all('#city .d').forEach(function(sec){var b=sec.querySelector('.b'),l=sec.querySelector('.dl');if(!b||!l||!D[b.dataset.id])return;var dn=D[b.dataset.id].d,n=cnt[dn]||0;if(!n)return;
-var m=document.createElement('button');m.type='button';m.className='dm';m.textContent='ほかに'+n+'件';m.setAttribute('aria-label','「'+dn+'」のかんたん掲載'+n+'件を一覧で見る');m._d=dn;l.insertBefore(m,l.querySelector('span'))})})();
+var m=document.createElement('button');m.type='button';m.className='dm';m._n=n;m.textContent='ほかに'+n+'件';m.setAttribute('aria-label','「'+dn+'」のかんたん掲載'+n+'件を一覧で見る');m._d=dn;l.insertBefore(m,l.querySelector('span'))});dmText()})();
 $('city').addEventListener('click',function(ev){var m=ev.target.closest('.dm');if(!m)return;ev.stopPropagation();ev.preventDefault();
 var i=$('q');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));dq=m._d;all('#chips .chip').forEach(function(c){c.classList.remove('on')});
 peekHide();panel.classList.remove('open');go('search');
 setTimeout(function(){var e=document.querySelector('#list .lth')||document.querySelector('#list .dqb')||$('list');if(!e)return;var y=e.getBoundingClientRect().top+window.scrollY-(window.innerWidth<1100?150:110);window.scrollTo({top:Math.max(0,y),behavior:calmed()?'auto':'smooth'})},80)});
+/* b43：小さい建物は、指には小さい（幅32px）。指で押した所に建物が無いときは、24px 以内でいちばん近い小さい建物を押したことにする（マウスでは、しない） */
+$('v-map').addEventListener('click',function(ev){if(!isTown()||!TW.on||TW.z<TW.far||ev.target.closest('.b,.dm'))return;
+if(!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches))return;
+var best=null,bd=24*24;all('#city .b.q:not(.dim)').forEach(function(b){var r=vrc(b),dx=r.left+r.width/2-ev.clientX,dy=r.top+r.height/2-ev.clientY,k=dx*dx+dy*dy;if(k<bd){bd=k;best=b}});
+if(best){ev.stopPropagation();best.click()}});
 var gy=null;
 $('grab').addEventListener('pointerdown',function(e){gy=e.clientY});
 window.addEventListener('pointerup',function(e){if(gy===null)return;var dy=e.clientY-gy;gy=null;var down=document.body.classList.contains('down');
