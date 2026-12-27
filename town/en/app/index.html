@@ -1222,6 +1222,14 @@ body.down #v-map .b.q{display:block}
 .b.q.me::after{top:1px;width:8px;height:8px;margin-left:-4px}
 body.down #v-map .tq .d{--n:var(--tn)!important;--m:var(--tn)!important;--on:var(--to)!important;--om:var(--to)!important}
 </style>
+<style id="b44">
+/* b44（2026-12-27）「マップ」の画面の区画の並びを、枠の形に合わせて選ぶ（横長 w／縦長の4列 c4・3列 c3。JS の townPick）。
+   縦長の並びでは、土台の下の「Dumera」の字は出さない（いちばん下の区画の名前のすぐ下に来て、説明の字に見えるため）。 */
+#city[data-lay^="c"] .town b{display:none}
+/* 英語版：全体を見る表示では、いつも短い名前にする（長い名前「Docs, notes & translation」が、広い画面の全体表示で、となりの区画の小さい建物にかかったため）。日本語版は、これまでどおり（とても小さい表示のときだけ短い名前） */
+html[lang="en"] body.down #v-map.far .dl .lf{display:none}
+html[lang="en"] body.down #v-map.far .dl .ls{display:inline}
+</style>
 <style id="b42">
 /* b42（12/20）：スマホ・タブレットの「探す」画面で、ページのいちばん下（プライバシーポリシーなどのリンク）が、上に貼りついた地図の下にもぐって押せなかったのを直す。
    一覧（.sheet）と同じように、ページ下（.ft）も地図の上を通るようにする。上の余白 -32px は、一覧とのあいだの2つのすき間（16px×2。あいだに高さ0の .main がある）を詰めるため。PC（1100px以上）と、ほかの画面は変えない */
@@ -1431,12 +1439,12 @@ try{hist=JSON.parse(localStorage.getItem('aitown-hist')||'[]')||[]}catch(e){hist
 try{mine=JSON.parse(localStorage.getItem('aitown-uses')||'[]')||[]}catch(e){mine=[]}
 /* b43：かんたん掲載を、小さい建物としてマップに建てる。区画ごとに、空いているマスへ、奥（上の角）から順に、1マス4つずつ並べる。
    区画は、入る大きさまで広げる（--tn）。大きい建物（くわしく調べたAI）の場所と順番は変えない。小さい建物は、奥のものから先に描かれる位置に差し込む。
-   区画の名前は、建物のデータ（D の d）から取る。QT＝区画ごとの大きさ（マスの数）。QT.q＝小さい建物の数。 */
-var QT=(function(){var by={},S=[],nq=0;
+   区画の名前は、建物のデータ（D の d）から取る。QT＝区画ごとの大きさ（マスの数）。QT.q＝小さい建物の数。QT.c＝区画ごとの小さい建物の数。 */
+var QT=(function(){var by={},S=[],C=[],nq=0;
 Object.keys(D).forEach(function(k){var d=D[k];if(d.lt&&!d.x)(by[d.d]=by[d.d]||[]).push(k)});
 all('#city .d').forEach(function(sec){
 var big=[].slice.call(sec.querySelectorAll('.b')),n0=parseInt(sec.style.getPropertyValue('--n'),10)||2,ref=sec.querySelector('.dl');
-if(!big.length||!ref||!D[big[0].dataset.id]){S.push(n0);return}
+if(!big.length||!ref||!D[big[0].dataset.id]){S.push(n0);C.push(0);return}
 var ids=by[D[big[0].dataset.id].d]||[],occ={},no=0,N=n0,free=[],ci,cj,k=0,cubes=[];
 big.forEach(function(b){var i=parseFloat(b.style.getPropertyValue('--i')),j=parseFloat(b.style.getPropertyValue('--j')),key=Math.floor(i)+','+Math.floor(j);b._k=i+j;if(!occ[key]){occ[key]=1;no++}});
 while(4*(N*N-no)<ids.length)N++;
@@ -1447,8 +1455,8 @@ e.type='button';e.className='b q';e.dataset.id=id;e.setAttribute('aria-label',D[
 e.innerHTML='<i class="bx"></i><b class="nm"></b>';e.lastChild.textContent=D[id].n;cubes.push(e)})});
 cubes.sort(function(a,b){return a._k-b._k});
 cubes.forEach(function(e){var r=null,x;for(x=0;x<big.length;x++)if(big[x]._k>e._k){r=big[x];break}sec.insertBefore(e,r||ref)});
-nq+=cubes.length;sec.style.setProperty('--tn',N);sec.style.setProperty('--to',N%2?'28px':'0px');S.push(N)});
-S.q=nq;return S})();
+nq+=cubes.length;sec.style.setProperty('--tn',N);sec.style.setProperty('--to',N%2?'28px':'0px');S.push(N);C.push(cubes.length)});
+S.q=nq;S.c=C;return S})();
 var bs=all('.b');
 var cond={r:false,f:false,a:false},dq='';/* dq＝マップの区画でしぼる（区画の名前。空なら、しぼらない） */
 function act(){return !!(q||dq||cond.r||cond.f||cond.a)}
@@ -1836,34 +1844,94 @@ if(open)panel.classList.add('open');
 function setView(v){
 var st0=document.getElementById('stage'),vis=!!(st0&&st0.offsetParent!==null);
 if(v==='mine')v='list';if(['search','map','list','news','hist'].indexOf(v)<0)v='search';if(v!=='search')dq='';view=v;closeShop();
-$('v-map').hidden=false;$('v-list').hidden=false;var vm0=$('v-map'),was=isTown(),keep=vis?nearD():(mapMem.ok?mapMem.d:0),con=document.querySelector('#chips .chip.on');if(vis&&v==='map'&&!was&&(!con||!con.dataset.q)&&vm0.scrollLeft<8)keep=0;document.body.dataset.view=v;document.body.classList.toggle('down',v==='map');dmText();var gt=document.getElementById('grabt');if(gt)gt.textContent=v==='map'?'一覧に戻す':'マップを大きく見る';var tb=document.getElementById('tolist');if(tb)tb.hidden=v!=='map';if(!vis&&mapMem.ok&&mapMem.town===isTown()){var mm=mapMem,m0;fitMap(null);if(isTown()&&mm.T){m0=mapMid();zan++;townShow(mm.T[0],mm.T[1],Math.max(TW.zMin,Math.min(2,mm.z)),m0[0],m0[1])}else{vm0.scrollLeft=mm.l;vm0.scrollTop=mm.t}}else fitMap(!vis||was!==(v==='map')?keep:null);
+$('v-map').hidden=false;$('v-list').hidden=false;var vm0=$('v-map'),was=isTown(),keep=vis?nearD():(mapMem.ok?mapMem.d:0),con=document.querySelector('#chips .chip.on');if(vis&&v==='map'&&!was&&(!con||!con.dataset.q)&&vm0.scrollLeft<8)keep=0;document.body.dataset.view=v;document.body.classList.toggle('down',v==='map');dmText();var gt=document.getElementById('grabt');if(gt)gt.textContent=v==='map'?'一覧に戻す':'マップを大きく見る';var tb=document.getElementById('tolist');if(tb)tb.hidden=v!=='map';if(!vis&&mapMem.ok&&mapMem.town===isTown()){var mm=mapMem,m0;fitMap(null);if(isTown()&&mm.T){if(mm.k===TW.k){m0=mapMid();zan++;townShow(mm.T[0],mm.T[1],Math.max(TW.zMin,Math.min(2,mm.z)),m0[0],m0[1])}else townD(mm.d,false)}else{vm0.scrollLeft=mm.l;vm0.scrollTop=mm.t}}else fitMap(!vis||was!==(v==='map')?keep:null);
 all('.tab').forEach(function(t){if(t.dataset.v===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
 render();xRender();
 }
 $('now').innerHTML=Object.keys(D).filter(function(id){return D[id].r==='y'&&!D[id].lt}).map(function(id){var d=D[id],w=(d.ln||[]).filter(function(l){return l[0]==='w'})[0];return '<div class="nw"><button type="button" class="nb" data-id="'+id+'"><b>'+esc(d.n)+'</b><span>'+esc(gs(d))+'</span><span class="cn">'+esc(d.rn)+'</span></button>'+(w?'<a class="ng" href="'+esc(w[1])+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(d.n)+'の公式サイトを開く（別の画面）">公式を開く ↗<small>'+esc(w[2]).replace(/\./g,'.<wbr>')+'</small></a>':'')+'</div>'}).join('');
 $('now').addEventListener('click',function(ev){var b=ev.target.closest('.nb');if(b)pick(b.dataset.id)});
 var TW={N:17,T:16,u:56,v:32.33,far:.7,z:1,zMin:.2,zMax:1,px:0,pt:0,pb:0,on:false,d:0,at:[[5,5],[1.5,5.5],[5.5,1.5],[1,9],[1.5,1.5],[10,10],[9,2],[7.5,13.75],[14,1.5],[9.5,5.5],[13,5.5],[5.5,9.5]]};
-/* b43：小さい建物があるときは、街の土台の大きさ（TW.N）と区画の置き場所（TW.at）を、区画の大きさ（QT）から決め直す。
-   並びは、これまでの街と同じ 3段×4列（区画の順番＝画面に書いてある順の番号）。すき間 2.1マス（1.9 だと、プログラミングの名前が、語学の建物の名札に重なった）。
-   区画の名前は下に出す。動画・音楽（4番）だけは上（下に出すと、相談するの建物の名札に重なる）。全体を見る小さい表示では、どの区画も上に出す。 */
-(function(){var rows=[[4,2,6,8],[1,0,9,10],[3,11,5,7]],G=2.1,MG=1.5,S=QT,up=[4];if(!S.q||S.length!==12)return;
-var rw=rows.map(function(r){return r.reduce(function(a,i){return a+S[i]},0)+G*(r.length-1)}),rh=rows.map(function(r){return Math.max.apply(null,r.map(function(i){return S[i]}))}),
+/* b43・b44：街の並び（小さい建物があるとき）。区画の大きさ（QT）から、区画の置き場所と土台の大きさを決める。並びは3通り：
+   ・横長（w）：これまでの街と同じ 3段×4列。PC など、横に広い枠に合う。すき間 2.1マス（1.9 だと、プログラミングの名前が、語学の建物の名札に重なった）。
+     区画の名前は下。動画・音楽（4番）だけは上（下に出すと、相談するの建物の名札に重なる）。
+   ・縦長の 3列（c3）・4列（c4）：区画を、画面の上から下へ積む（格子では、対角線に沿った帯）。スマホの縦長の枠に合う。となりの列とは、すき間に入れ合う。
+   どれにするかは、「マップ」の画面を開いたとき（と、枠の大きさが変わったとき）に、全体がいちばん大きく入るものを選ぶ（townPick）。
+   区画の順番＝画面に書いてある順の番号（0 相談する、1 調べる、2 任せる、3 画像、4 動画・音楽、5 資料、6 議事録、7 語学、8 話し相手、9 あそぶ、10 プログラミング、11 暮らし）。
+   全体を見る小さい表示では、どの並びでも、区画の名前は区画の上に出す。 */
+var TWC3=[[1,3,6,8],[0,4,5,10,9],[2,7,11]],TWC4=[[2,6,8],[0,4,10],[1,5,11],[3,7,9]],TWL={c:null,key:'',cur:null,dim:null};
+function twRows(S){var rows=[[4,2,6,8],[1,0,9,10],[3,11,5,7]],G=2.1,MG=1.5,at=[],
+rw=rows.map(function(r){return r.reduce(function(a,i){return a+S[i]},0)+G*(r.length-1)}),rh=rows.map(function(r){return Math.max.apply(null,r.map(function(i){return S[i]}))}),
 Wd=Math.max.apply(null,rw),Ht=rh.reduce(function(a,b){return a+b},0)+G*(rows.length-1),NN=Math.ceil(Math.max(Wd,Ht)+2*MG),y=(NN-Ht)/2;
-rows.forEach(function(r,ri){var x=(NN-rw[ri])/2;r.forEach(function(i){TW.at[i]=[Math.round(x*100)/100,Math.round((y+(rh[ri]-S[i])/2)*100)/100];x+=S[i]+G});y+=rh[ri]+G});
-TW.N=NN;$('city').classList.add('tq');all('#city .d').forEach(function(d,i){d.classList.toggle('up',up.indexOf(i)>-1)})})();
-TW.W=2*TW.N*TW.u;TW.H=2*TW.N*TW.v;
+rows.forEach(function(r,ri){var x=(NN-rw[ri])/2;r.forEach(function(i){at[i]=[Math.round(x*100)/100,Math.round((y+(rh[ri]-S[i])/2)*100)/100];x+=S[i]+G});y+=rh[ri]+G});
+return {id:'w',k:'w',at:at,N:NN,up:[4],col:false}}
+/* 縦長の並び。列ごとに上から順に、置ける所のいちばん上へ置いていく。p＝列の横の位置（マス）、s＝上の角の縦の位置（gx+gy）。
+   置ける条件：ほかの区画と 2.1マス以上あく。区画の名前（下の角の下。幅は LW で測った値）が、ほかの区画の土台・奥の角の高い建物と名札・ほかの名前にかからない。 */
+function twCols(k,cols,P,S,LW){var U=TW.u,V=TW.v,G=2.1,MG=1.5,K=cols.length,ps=[],ptr=[],last=[],pl=[],order=[],at=[],N=0,c,best,oi,i,sv;
+for(c=0;c<K;c++){ps.push((c-(K-1)/2)*P);ptr.push(0);last.push(null);order.push(c)}
+order.sort(function(a,b){return Math.abs(ps[a])-Math.abs(ps[b])||a-b});
+function dh(r,cx,cy,a,b){var dx=r[0]<=cx&&cx<=r[1]?0:Math.min(Math.abs(r[0]-cx),Math.abs(r[1]-cx)),dy=r[2]<=cy&&cy<=r[3]?0:Math.min(Math.abs(r[2]-cy),Math.abs(r[3]-cy));return dx/a+dy/b<1}
+function rh(a,b){return a[0]<b[1]&&b[0]<a[1]&&a[2]<b[3]&&b[2]<a[3]}
+function lab(i,p,s){return [p*U-LW[i],p*U+LW[i],(s+2*S[i])*V+10,(s+2*S[i])*V+62]}
+function tal(p,s){return [p*U-125,p*U+125,s*V-74,s*V+34]}
+function ok(i,p,s){var x=(s+p)/2,y=(s-p)/2,z=S[i],Ln=lab(i,p,s),Tn=tal(p,s),j,q,xj,yj,zj,Lj;
+if(x<MG||y<MG)return false;
+for(j=0;j<pl.length;j++){q=pl[j];xj=(q[2]+q[1])/2;yj=(q[2]-q[1])/2;zj=S[q[0]];
+if(!(x>=xj+zj+G||xj>=x+z+G||y>=yj+zj+G||yj>=y+z+G))return false;
+Lj=lab(q[0],q[1],q[2]);
+if(dh(Ln,q[1]*U,(q[2]+zj)*V,zj*U,zj*V)||rh(Ln,tal(q[1],q[2]))||rh(Ln,Lj))return false;
+if(dh(Lj,p*U,(s+z)*V,z*U,z*V)||rh(Lj,Tn))return false}
+return true}
+for(;;){best=null;
+for(oi=0;oi<K;oi++){c=order[oi];if(ptr[c]>=cols[c].length)continue;i=cols[c][ptr[c]];sv=last[c]===null?2*MG+Math.abs(ps[c]):last[c];
+while(sv<400&&!ok(i,ps[c],sv))sv+=.1;
+if(!best||sv<best[0]-1e-9)best=[sv,c,i]}
+if(!best)break;
+sv=Math.round(best[0]*100)/100;pl.push([best[2],ps[best[1]],sv]);ptr[best[1]]++;last[best[1]]=sv+2*S[best[2]]+.1}
+pl.forEach(function(q){var x=(q[2]+q[1])/2,y=(q[2]-q[1])/2;at[q[0]]=[Math.round(x*100)/100,Math.round(y*100)/100];N=Math.max(N,x+S[q[0]],y+S[q[0]])});
+return {id:k+P,k:k,at:at,N:Math.ceil(N+MG),up:[],col:true}}
+/* 並びごとの、見える幅（左右の角を切ったあと）と高さ */
+function twMeasure(L){var u=TW.u,W=2*L.N*u,xl=W,xr=0;L.at.forEach(function(p,i){var n=QT[i];xl=Math.min(xl,W/2+(p[0]-p[1]-n)*u);xr=Math.max(xr,W/2+(p[0]+n-p[1])*u)});
+L.cut=Math.max(0,Math.round(Math.min(xl,W-xr)-1.5*u));L.vw=W-2*L.cut;L.H=2*L.N*TW.v;return L}
+/* 区画の名前の幅の半分（近くで見る表示。名前＋ボタンの行と、説明の行の、広いほう）。字の幅は、名前・ボタン・説明の字体（CSS の .dl・.dl .dm・.dl span と同じ太さと大きさ）で測る。
+   ボタンの字は、件数から作る（日本語の字で測る。英語版の字はこれより短い）。字体の名前（TWL.ff）は、はじめの1回だけ読む */
+function twLW(){var cv=document.createElement('canvas').getContext('2d'),ds=all('#city .d'),W=[[],[],[]],o=[],ff;
+if(!TWL.ff){try{TWL.ff=getComputedStyle(document.body).getPropertyValue('--body').trim()}catch(e){}TWL.ff=TWL.ff||'sans-serif'}ff=TWL.ff;
+[['.dl .lf','900 14px '],[null,'700 12px '],['.dl span','500 13px ']].forEach(function(q,k){if(cv)cv.font=q[1]+ff;ds.forEach(function(d,i){var e=q[0]?d.querySelector(q[0]):null,t=q[0]?(e?e.textContent:''):(QT.c[i]?QT.c[i]+'件を一覧で見る':'');W[k][i]=t&&cv?cv.measureText(t).width:0})});
+ds.forEach(function(d,i){o.push(cv?Math.max(W[0][i]+(W[1][i]?8+W[1][i]+30:0),W[2][i])/2+10:140)});return o}
+/* 3通りの並びを作っておく（区画の名前の幅が前と同じなら、作り直さない）。作り直したときは true */
+function twAll(){var LW=twLW(),key=LW.map(Math.round).join(',');if(TWL.key===key&&TWL.c)return false;
+TWL.key=key;TWL.c=[twRows(QT)];[6,6.5,7].forEach(function(P){TWL.c.push(twCols('c3',TWC3,P,QT,LW));TWL.c.push(twCols('c4',TWC4,P,QT,LW))});TWL.c.forEach(twMeasure);return true}
+/* 枠（幅 cw・高さ ch）に、全体がいちばん大きく入る並びを選ぶ。替えたときは true。
+   枠の幅が変わったとき、高さが大きく（18%より多く）変わったときだけ選び直す（スマホのブラウザの帯の出入りでは替えない）。いまの並びより 3% 以上よくなるときだけ替える。
+   列の間（p）は 6・6.5・7 の3通りを作って比べる（測った枠では、6.5 か 7 が選ばれた）。 */
+function townPick(cw,ch){if(!QT.q||QT.length!==12)return false;var dm=TWL.dim,best=null,cur=null,fresh;
+if(dm&&TWL.cur&&Math.abs(cw-dm[0])<=8&&Math.abs(ch-dm[1])<=dm[1]*.18)return false;
+fresh=twAll();
+TWL.c.forEach(function(L){L.z=Math.min((cw-16)/L.vw,(ch-(L.col?150:100))/(L.H+TW.T));if(!best||L.z>best.z+1e-9)best=L;if(TWL.cur&&L.id===TWL.cur.id)cur=L});
+TWL.dim=[cw,ch];
+if(cur&&!fresh&&(best===cur||best.z<cur.z*1.03))return false;
+if(cur&&fresh&&best.z<cur.z*1.03)best=cur;
+if(best===TWL.cur)return false;
+if(best.id===TWL.cur.id&&best.N===TWL.cur.N&&JSON.stringify(best.at)===JSON.stringify(TWL.cur.at)){TWL.cur=best;return false}
+townBuild(best);return true}
 var ZLEG=(function(){try{var pr=document.createElement('i');pr.style.cssText='position:absolute;left:0;top:0;width:100px;height:1px;zoom:2;visibility:hidden;pointer-events:none';document.body.appendChild(pr);var w=pr.getBoundingClientRect().width;document.body.removeChild(pr);return w<150}catch(e){return false}})();
-(function(){var c=$('city'),u=TW.u,v=TW.v,N=TW.N,T=TW.T,W=TW.W,H=TW.H,g='',k,t,tq=c.classList.contains('tq'),xl=W,xr=0,cut=0;
+/* 街を組む：区画の位置、土台（左右の角を cut だけ切った六角形。cut＝0 なら、ひし形）、格子の線。並びを替えるたびに呼ぶ */
+function townBuild(L){var c=$('city'),u=TW.u,v=TW.v,T=TW.T,N=L.N,W=2*N*u,H=2*N*v,g='',k,t,tq=!!L.k,cut=L.cut||0,old=c.querySelector('.town');
+TW.at=L.at;TW.N=N;TW.W=W;TW.H=H;TW.vw=W-2*cut;TW.col=!!L.col;TW.k=L.id||'';TWL.cur=L;
+if(tq){c.classList.add('tq');c.dataset.lay=L.k}
 all('#city .d').forEach(function(d,i){var p=TW.at[i]||[0,0],n=parseFloat(d.style.getPropertyValue('--tn'))||parseFloat(d.style.getPropertyValue('--n'))||2;
-d.style.setProperty('--tx',(W/2+(p[0]-p[1])*u-n*u).toFixed(1)+'px');d.style.setProperty('--ty',((p[0]+p[1])*v-96).toFixed(1)+'px');d.style.setProperty('--tz',Math.round((p[0]+p[1])*2));d.dataset.pos=tq?'u':(['c','u','u','l','u','b','r','b','r','b','r','b'][i]||'b');d._c=[W/2+(p[0]-p[1])*u,(p[0]+p[1]+n)*v];d._t=(p[0]+p[1])*v;xl=Math.min(xl,W/2+(p[0]-p[1]-n)*u);xr=Math.max(xr,W/2+(p[0]+n-p[1])*u)});
-if(tq)cut=Math.max(0,Math.round(Math.min(xl,W-xr)-1.5*u));TW.vw=W-2*cut;
+if(L.up)d.classList.toggle('up',L.up.indexOf(i)>-1);
+d.style.setProperty('--tx',(W/2+(p[0]-p[1])*u-n*u).toFixed(1)+'px');d.style.setProperty('--ty',((p[0]+p[1])*v-96).toFixed(1)+'px');d.style.setProperty('--tz',Math.round((p[0]+p[1])*2));d.dataset.pos=tq?'u':(['c','u','u','l','u','b','r','b','r','b','r','b'][i]||'b');d._c=[W/2+(p[0]-p[1])*u,(p[0]+p[1]+n)*v];d._t=(p[0]+p[1])*v});
 function f(x){return x.toFixed(1)}
 for(k=1;k<N*2;k++){t=k/2;g+='M'+f(W/2+t*u)+' '+f(t*v)+'L'+f(W/2+(t-N)*u)+' '+f((t+N)*v)+'M'+f(W/2-t*u)+' '+f(t*v)+'L'+f(W/2+(N-t)*u)+' '+f((t+N)*v)}
 var el=document.createElement('i');el.className='town';el.setAttribute('aria-hidden','true');
-/* b43：土台は、左右の角を cut だけ切った六角形（cut＝0 なら、これまでのひし形）。切り口は、見る向きと同じ向きの面なので、横の面は描かない */
+/* 切り口は、見る向きと同じ向きの面なので、横の面は描かない */
 var cq=cut*H/W,tp=W/2+',0 '+(W-cut)+','+f(H/2-cq)+' '+(W-cut)+','+f(H/2+cq)+' '+W/2+','+f(H)+' '+cut+','+f(H/2+cq)+' '+cut+','+f(H/2-cq);
 el.innerHTML='<svg width="'+W+'" height="'+f(H+T)+'" viewBox="0 0 '+W+' '+f(H+T)+'"><defs><clipPath id="twc"><polygon points="'+tp+'"/></clipPath></defs><polygon points="'+cut+','+f(H/2+cq)+' '+W/2+','+f(H)+' '+W/2+','+f(H+T)+' '+cut+','+f(H/2+cq+T)+'" fill="#2A3136"/><polygon points="'+(W-cut)+','+f(H/2+cq)+' '+W/2+','+f(H)+' '+W/2+','+f(H+T)+' '+(W-cut)+','+f(H/2+cq+T)+'" fill="#1F2529"/><polygon points="'+tp+'" fill="#14181B"/><path d="'+g+'" stroke="rgba(140,210,255,.06)" stroke-width="1" fill="none" clip-path="url(#twc)"/><polygon class="te" points="'+tp+'" fill="none" stroke="#3A4248" stroke-width="1.5"/></svg><b>Dumera</b>';
-c.appendChild(el)})();
+if(old)c.removeChild(old);c.appendChild(el)}
+/* はじめは横長で組む（小さい建物が無いときは、これまでの置き場所のまま）。「マップ」の画面を開いたときに、枠に合わせて選び直す。
+   3通りの並びは、画面を開いたあとの手のあいた時に、先に作っておく（「マップ」をはじめて開くときに、待たせないため。それより前に開かれたら、その場で作る） */
+if(QT.q&&QT.length===12){townBuild(twMeasure(twRows(QT)));(window.requestIdleCallback||function(f){setTimeout(f,6000)})(function(){try{twAll()}catch(e){}},{timeout:8000})}else townBuild({id:'',k:'',at:TW.at,N:TW.N,up:null});
 function isTown(){return document.body.classList.contains('down')}
 /* b43：区画のボタンの文字。小さい建物が建っている表示では「◯件を一覧で見る」、はじめの画面の小さいマップでは「ほかに◯件」 */
 function dmText(){var tw=isTown()&&$('city').classList.contains('tq');all('#city .dm').forEach(function(m){var t=tw?m._n+'件を一覧で見る':'ほかに'+m._n+'件';if(m.textContent!==t)m.textContent=t})}
@@ -1871,7 +1939,10 @@ function calmed(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduc
 function cz(){return parseFloat($('city').style.zoom)||1}
 function vrc(el){var r=el.getBoundingClientRect(),k=ZLEG?cz():1;return {left:r.left*k,top:r.top*k,right:r.right*k,bottom:r.bottom*k,width:r.width*k,height:r.height*k}}
 function mapMid(){var r=$('v-map').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2+24]}
-function townLim(){var vm=$('v-map'),cw=vm.clientWidth,ch=vm.clientHeight;TW.zMax=Math.max(.75,Math.min(1.15,cw/350,(ch-90)/350));TW.zMin=Math.min(TW.zMax,Math.max(.09,Math.min((cw-16)/(TW.vw||TW.W),(ch-100)/(TW.H+TW.T))))}
+/* b44：はじめに、枠に合う並びを選ぶ（替えたときは true を返す）。縦長の並びは、上と下を合わせて150pxあけて入れる（townCy を見る） */
+function townLim(){var vm=$('v-map'),cw=vm.clientWidth,ch=vm.clientHeight,sw=townPick(cw,ch);TW.zMax=Math.max(.75,Math.min(1.15,cw/350,(ch-90)/350));TW.zMin=Math.min(TW.zMax,Math.max(.09,Math.min((cw-16)/(TW.vw||TW.W),(ch-(TW.col?150:100))/(TW.H+TW.T))));return sw}
+/* 全体を見るときの、街のまん中。縦長の並びは、上を80px（種類のボタン＋いちばん上の区画の名前）、下を70px（案内とボタン）あけた所に入れる */
+function townCy(){return (TW.H+TW.T)/2+(TW.col?19/TW.zMin:0)}
 function townLay(z){var vm=$('v-map'),c=$('city'),cw=vm.clientWidth,ch=vm.clientHeight,far=z<TW.far;TW.z=z;TW.px=Math.max(60,cw/2-40);TW.pt=Math.max(60,ch/2-40);TW.pb=Math.max(330,ch/2);
 c.style.zoom=z.toFixed(4);c.style.setProperty('--px',(TW.px/z).toFixed(2)+'px');c.style.setProperty('--py',(TW.pt/z).toFixed(2)+'px');c.style.setProperty('--cw',(TW.W+2*TW.px/z).toFixed(2)+'px');c.style.setProperty('--ch',(TW.H+TW.T+(TW.pt+TW.pb)/z).toFixed(2)+'px');
 c.style.setProperty('--ls',far?Math.min(7.5,(z<.118?10:12)/(14*z)).toFixed(3):'1');/* b43：全体を見る表示の、区画の名前。画面で12pxほど。幅の狭いスマホ（街がとても小さくなる）では10px（12pxだと、名前どうしが重なる） */vm.classList.toggle('far',far);vm.classList.toggle('tiny',z<.36);
@@ -1885,7 +1956,7 @@ function step(ts){if(id!==zan)return;if(t0===null)t0=ts;var q=Math.min(1,(ts-t0)
 requestAnimationFrame(step)}
 /* b43：名前を上に出している区画（.up）は、名前が種類のボタンの下に隠れないように、見る位置を少し上にずらす */
 function townD(i,smooth){var d=all('#city .d')[i];if(!d)return;TW.d=i;var far=TW.z<TW.far,z=far?TW.zMax:TW.z,m,ty=d._c[1]-18,lm;if(d.classList.contains('up')){lm=d._t-122+(mapMid()[1]-$('v-map').getBoundingClientRect().top-66)/z;if(lm<ty)ty=lm}if(smooth)zoomTo(z,d._c[0],ty);else{zan++;m=mapMid();townShow(d._c[0],ty,z,m[0],m[1])}}
-function townAll(){TW.d=nearD();peekHide();zoomTo(TW.zMin,TW.W/2,(TW.H+TW.T)/2)}
+function townAll(){TW.d=nearD();peekHide();zoomTo(TW.zMin,TW.W/2,townCy())}
 function nearD(){var vm=$('v-map'),r=vm.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,tw=isTown()&&TW.on,bi=0,bd=1e12;all('#city .d').forEach(function(d,i){var x,y,q;if(tw){x=r.left+TW.px+d._c[0]*TW.z-vm.scrollLeft;y=r.top+TW.pt+d._c[1]*TW.z-vm.scrollTop}else{q=vrc(d);x=q.left+q.width/2;y=cy}var k=(x-cx)*(x-cx)+(y-cy)*(y-cy);if(k<bd){bd=k;bi=i}});return bi}
 function mapGo(d,smooth){var vm=$('v-map');if(isTown()){townD(Array.prototype.indexOf.call(all('#city .d'),d),smooth);return}
 var r=vrc(d),q=vm.getBoundingClientRect();vm.scrollTo({left:Math.max(0,vm.scrollLeft+(r.left+r.width/2)-(q.left+q.width/2)),top:0,behavior:smooth&&!calmed()?'smooth':'auto'})}
@@ -1894,8 +1965,10 @@ var top=Math.min(r.top,nr.top),bot=r.bottom,lf=Math.min(r.left,nr.left),rt=Math.
 if(bot-top>lo-hi)dy=top-hi;else if(bot>lo)dy=bot-lo;else if(top<hi)dy=top-hi;if(rt>vr.right-10)dx=rt-(vr.right-10);else if(lf<vr.left+10)dx=lf-(vr.left+10);
 if(dx||dy)vm.scrollBy({left:dx,top:dy,behavior:calmed()?'auto':'smooth'})}
 function fitMap(keep){var st=document.getElementById('stage'),c=$('city'),vm=$('v-map');if(!st||!c||!st.clientHeight)return;var ds=all('#city .d');
-if(isTown()){var oMin=TW.zMin,oMax=TW.zMax,z=TW.z,m=mapMid(),t=TW.on?townPt(m[0],m[1]):null;townLim();
+if(isTown()){var oMin=TW.zMin,oMax=TW.zMax,z=TW.z,m=mapMid(),t=TW.on?townPt(m[0],m[1]):null,dn=TW.on?nearD():0,sw=townLim();
 if(!TW.on||typeof keep==='number'){TW.on=true;townLay(TW.zMax);townD(typeof keep==='number'?keep:0,false);return}
+/* b44：並びが替わったときは、前の位置は使えない。全体を見ていたなら全体を、近くを見ていたなら同じ区画を、見せ直す */
+if(sw){zan++;if(z<TW.far){m=mapMid();townShow(TW.W/2,townCy(),TW.zMin,m[0],m[1])}else{townLay(Math.max(TW.zMin,Math.min(2,z)));townD(dn,false)}return}
 z=Math.abs(z-oMin)<.004?TW.zMin:(Math.abs(z-oMax)<.004?TW.zMax:Math.max(TW.zMin,Math.min(2,z)));m=mapMid();zan++;townShow(t[0],t[1],z,m[0],m[1]);return}
 TW.on=false;zan++;vm.classList.remove('far');vm.classList.remove('tiny');
 var rx=vm.scrollWidth>vm.clientWidth?(vm.scrollLeft+vm.clientWidth/2)/vm.scrollWidth:.5;
@@ -1904,7 +1977,7 @@ if(typeof keep==='number'&&ds[keep])mapGo(ds[keep],false);else vm.scrollLeft=Mat
 vm.scrollTop=0;memo()}
 window.addEventListener('resize',function(){fitMap()});
 var mapMem={ok:false,l:0,t:0,town:false,d:0,z:1,T:null};
-function memo(){var vm=$('v-map');if(!vm.clientHeight)return;var tw=isTown(),m;if(tw&&!TW.on)return;m=mapMid();mapMem={ok:true,town:tw,l:vm.scrollLeft,t:vm.scrollTop,d:nearD(),z:TW.z,T:tw?townPt(m[0],m[1]):null}}
+function memo(){var vm=$('v-map');if(!vm.clientHeight)return;var tw=isTown(),m;if(tw&&!TW.on)return;m=mapMid();mapMem={ok:true,town:tw,l:vm.scrollLeft,t:vm.scrollTop,d:nearD(),z:TW.z,T:tw?townPt(m[0],m[1]):null,k:TW.k}}
 $('v-map').addEventListener('scroll',memo,{passive:true});
 function peekHide(){var p=$('peek');if(p&&!p.hidden){p.hidden=true;p.innerHTML=''}all('#city .b.q.sel').forEach(function(b){b.classList.remove('sel')})}/* b43：カードを閉じたら、小さい建物の名札も消す */
 $('city').addEventListener('click',function(ev){var b=ev.target.closest('.b');if(!b)return;var id=b.dataset.id;if(D[id].x){show(id,true,b);return}show(id,false,b);var pe=$('peek');pe.innerHTML=cardHtml(id,'card')+'<button type="button" class="pkx" id="peekx" aria-label="このカードを閉じる">×</button>';pe.hidden=false;mapSee(b);});
