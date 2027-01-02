@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var d=document.documentElement,q=location.search;if(/[?&]intro=0/.test(q))return;if(!/[?&]intro=1/.test(q)){if(location.hash.length>1)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(localStorage.getItem('aitown-intro'))return}var B='intro/',m=Math.min(window.innerWidth||9999,(window.screen&&screen.width)||9999)<700?'-m':'',A=window.DUMERA_INTRO={first:B+'eye-first'+m+'.webp',eye:B+'eye'+m+'.webp',nebula:B+'nebula'+m+'.webp',js:B+'dumera-eye.js'};d.classList.add('intro-on');[[A.first,'image',1],[A.js,'script']].forEach(function(a){var l=document.createElement('link');l.rel='preload';l.href=a[0];l.as=a[1];if(a[2])l.setAttribute('fetchpriority','high');document.head.appendChild(l)})}catch(e){}})();</script>
 <title>Dumera（デュメラ）β版｜気になるAIを、課金の前に下見</title>
 <meta name="description" content="無料で使える？ 登録必須？ 気になるAIを、課金の前に下見。AIごとに、無料の範囲・いちばん安い料金・登録の要否・年齢を、公式ページで確かめて載せています。">
 <link rel="canonical" href="https://dumera.fyi/">
@@ -47,6 +48,10 @@ button,input{font:inherit;color:inherit}
 #intro .in-stars{position:absolute;inset:0;transform-origin:50% 55%;opacity:0;pointer-events:none}
 #intro .in-stars canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 #intro .in-eye{position:absolute;inset:0;opacity:0;pointer-events:none}
+#intro .in-first{position:absolute;inset:0;background:#020306;pointer-events:none}
+#intro .in-first::after{content:"";position:absolute;inset:0;background:#020306;pointer-events:none;animation:in-first .2s ease-in-out both}
+@keyframes in-first{from{opacity:1}to{opacity:0}}
+#intro .in-first img{position:absolute;left:var(--ex,0);top:var(--ey,0);width:var(--es,100%);height:var(--es,auto);max-width:none;display:block}
 #intro .in-glow{position:absolute;left:50%;top:55%;width:min(130vw,980px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(214,240,232,.24) 0%,rgba(150,222,207,.08) 8%,rgba(150,222,207,.03) 22%,rgba(150,222,207,0) 50%);opacity:0;pointer-events:none}
 #intro .in-orb{position:absolute;left:50%;top:55%;opacity:0;pointer-events:none}
 #intro .in-stage{position:absolute;left:50%;top:55%;width:0;height:0;perspective:900px;transform-style:preserve-3d;pointer-events:none}
@@ -63,15 +68,25 @@ button,input{font:inherit;color:inherit}
 #intro .in-go{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0;padding:14px 20px;border:0;background:none;color:#C7CDCF;font:700 13px/1 var(--body);letter-spacing:.16em;white-space:nowrap;opacity:0;cursor:pointer}
 @media (max-height:620px){#intro .in-top{top:9%}#intro .in-top p{margin-top:12px;font-size:12px}}
 </style>
-<script>(function(){try{var d=document.documentElement,q=location.search;if(/[?&]intro=0/.test(q))return;if(!/[?&]intro=1/.test(q)){if(location.hash.length>1)return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(localStorage.getItem('aitown-intro'))return}d.classList.add('intro-on');[['intro/eye.webp','image'],['intro/nebula.webp','image'],['intro/dumera-eye.js','script']].forEach(function(a){var l=document.createElement('link');l.rel='preload';l.href=a[0];l.as=a[1];document.head.appendChild(l)})}catch(e){}})();</script>
 </head>
 <body>
-<div id="intro"><div class="in-bg"></div><div class="in-stars"><canvas></canvas><canvas></canvas></div><div class="in-glow"></div><canvas class="in-orb"></canvas><div class="in-stage" aria-hidden="true"></div><div class="in-eye" aria-hidden="true"></div><div class="in-top"><svg class="in-wm" viewBox="0 0 1888 289" role="img" aria-label="Dumera"><g fill="currentColor" fill-rule="evenodd"><path d="M0 0H111C205 0 266 58 266 141C266 227 205 284 111 284H0ZM68 59V221H110C161 221 191.5 191 191.5 140C191.5 90 161 59 110 59Z"/><path d="M313.5 0H381.5V165C381.5 203 402 223 438.5 223C475 223 495.5 203 495.5 165V0H563.5V168C563.5 246 518 289 438.5 289C359 289 313.5 246 313.5 168Z"/><path d="M629 0H700.5L787.5 147.5L872 0H945V284H876.5V116L794.5 255.5H779.5L697 116V284H629Z"/><path d="M1010 0H1222V57H1078.5V108.5H1206.5V167H1078.5V224H1227V284H1010Z"/><path d="M1286 0H1408C1478 0 1521.5 35 1521.5 93C1521.5 134 1499 165 1459 178L1534 284H1451L1387 187H1355V284H1286ZM1355 56.5V130.5H1409C1435 130.5 1451 116 1451 93C1451 70 1435 56.5 1409 56.5Z"/><path d="M1556.5 284L1687 0H1757L1888 284H1811L1785.5 225H1657L1632.5 284ZM1678.5 171H1764L1720.5 70Z"/></g></svg><p lang="en">Find your AI.</p></div><button type="button" class="in-go">タップして入る</button></div>
+<div id="intro"><div class="in-bg"></div><div class="in-stars"><canvas></canvas><canvas></canvas></div><div class="in-glow"></div><canvas class="in-orb"></canvas><div class="in-stage" aria-hidden="true"></div><div class="in-first" aria-hidden="true"><img alt=""></div><div class="in-eye" aria-hidden="true"></div><div class="in-top"><svg class="in-wm" viewBox="0 0 1888 289" role="img" aria-label="Dumera"><g fill="currentColor" fill-rule="evenodd"><path d="M0 0H111C205 0 266 58 266 141C266 227 205 284 111 284H0ZM68 59V221H110C161 221 191.5 191 191.5 140C191.5 90 161 59 110 59Z"/><path d="M313.5 0H381.5V165C381.5 203 402 223 438.5 223C475 223 495.5 203 495.5 165V0H563.5V168C563.5 246 518 289 438.5 289C359 289 313.5 246 313.5 168Z"/><path d="M629 0H700.5L787.5 147.5L872 0H945V284H876.5V116L794.5 255.5H779.5L697 116V284H629Z"/><path d="M1010 0H1222V57H1078.5V108.5H1206.5V167H1078.5V224H1227V284H1010Z"/><path d="M1286 0H1408C1478 0 1521.5 35 1521.5 93C1521.5 134 1499 165 1459 178L1534 284H1451L1387 187H1355V284H1286ZM1355 56.5V130.5H1409C1435 130.5 1451 116 1451 93C1451 70 1435 56.5 1409 56.5Z"/><path d="M1556.5 284L1687 0H1757L1888 284H1811L1785.5 225H1657L1632.5 284ZM1678.5 171H1764L1720.5 70Z"/></g></svg><p lang="en">Find your AI.</p></div><button type="button" class="in-go">タップして入る</button></div>
 <script>(function(){
 var root=document.documentElement;if(!root.classList.contains('intro-on'))return;
 var el=document.getElementById('intro');if(!el)return;
 var stage=el.querySelector('.in-stage'),top=el.querySelector('.in-top'),hint=el.querySelector('.in-go'),glow=el.querySelector('.in-glow'),
- stars=el.querySelector('.in-stars'),orb=el.querySelector('.in-orb'),eyeBox=el.querySelector('.in-eye'),eyeFx=null,started=false,done=false,EYE_DIR='intro/',EYE_WAIT=2600;
+ stars=el.querySelector('.in-stars'),orb=el.querySelector('.in-orb'),eyeBox=el.querySelector('.in-eye'),eyeFx=null,started=false,done=false,EYE_WAIT=2600,
+ IA=window.DUMERA_INTRO,first=el.querySelector('.in-first'),fAt=0,cut=false;
+if(!IA){root.classList.remove('intro-on');return}
+// 最初の1枚：画面が出るのと同時に 0.2 秒で浮かび上がる（CSS だけで出す。下の重い処理を待たない）。目の演出が動き出したら外す（同じ絵なので切り替わりは見えない）。
+// 浮かび上がりは、絵の上にかぶせた黒い幕（::after）を 0.2 秒で消す形。絵そのものを透明から出す形だと、表示の速さの計測に数えられない回があった（手元で 12回に1回）
+// 目と星雲の素材は、最初の1枚が届いてから（届かなくても 0.7 秒たったら）読み始める。待つ上限（EYE_WAIT）は、ここから数える
+var eyeTo=setTimeout(function(){start(null)},EYE_WAIT),eyeGo=false,eyeLt=0;
+function rmFirst(){if(first){if(first.parentNode)first.parentNode.removeChild(first);first=null}}
+function eyeLoad(){if(eyeGo)return;eyeGo=true;clearTimeout(eyeLt);if(done||started)return;
+ [IA.eye,IA.nebula].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=u;document.head.appendChild(l)});loadEye()}
+if(first){first.firstChild.onload=function(){if(first&&!fAt)fAt=performance.now();eyeLoad()};first.firstChild.onerror=function(){rmFirst();eyeLoad()};
+ first.firstChild.setAttribute('fetchpriority','high');first.firstChild.src=IA.first}
 var A=[["ChatGPT","相談する","#7FE3FF","rgba(127,227,255,.30)"],["Perplexity","調べる","#FFD98A","rgba(255,217,138,.30)"],["Agent i","任せる","#8CF5B8","rgba(140,245,184,.30)"],["Canva","画像・デザイン","#FF9AD5","rgba(255,154,213,.30)"],["CapCut","動画・音楽","#FF9C9C","rgba(255,156,156,.30)"],["Gamma","資料・ノート・翻訳","#9DB8FF","rgba(157,184,255,.30)"],["Notta","議事録","#C4A8FF","rgba(196,168,255,.30)"],["スピーク","語学","#FFB38A","rgba(255,179,138,.30)"],["キャラぷ","話し相手","#E8C39A","rgba(232,195,154,.30)"],["デリッシュキッチン","暮らし","#D4F08A","rgba(212,240,138,.30)"],["Claude Code","プログラミング","#7FE8D6","rgba(127,232,214,.30)"],["Gemini","相談する","#7FE3FF","rgba(127,227,255,.30)"],["Genspark","調べる","#FFD98A","rgba(255,217,138,.30)"],["Muse","任せる","#8CF5B8","rgba(140,245,184,.30)"],["BeautyPlus","画像・デザイン","#FF9AD5","rgba(255,154,213,.30)"],["Runway","動画・音楽","#FF9C9C","rgba(255,156,156,.30)"],["Gemini Notebook","資料・ノート・翻訳","#9DB8FF","rgba(157,184,255,.30)"],["PLAUD NOTE","議事録","#C4A8FF","rgba(196,168,255,.30)"],["スピークバディ","語学","#FFB38A","rgba(255,179,138,.30)"],["Character.AI","話し相手","#E8C39A","rgba(232,195,154,.30)"],["me:new","暮らし","#D4F08A","rgba(212,240,138,.30)"],["GitHub Copilot","プログラミング","#7FE8D6","rgba(127,232,214,.30)"],["Microsoft Copilot","相談する","#7FE3FF","rgba(127,227,255,.30)"],["Google検索のAIモード","調べる","#FFD98A","rgba(255,217,138,.30)"],["Manus","任せる","#8CF5B8","rgba(140,245,184,.30)"],["Midjourney","画像・デザイン","#FF9AD5","rgba(255,154,213,.30)"],["Kling AI","動画・音楽","#FF9C9C","rgba(255,156,156,.30)"],["DeepL","資料・ノート・翻訳","#9DB8FF","rgba(157,184,255,.30)"],["LINE WORKS AiNote","議事録","#C4A8FF","rgba(196,168,255,.30)"],["ELSA Speak","語学","#FFB38A","rgba(255,179,138,.30)"],["Cotomo","話し相手","#E8C39A","rgba(232,195,154,.30)"],["あすけん","暮らし","#D4F08A","rgba(212,240,138,.30)"],["Codex","プログラミング","#7FE8D6","rgba(127,232,214,.30)"],["Claude","相談する","#7FE3FF","rgba(127,227,255,.30)"],["Adobe Firefly","画像・デザイン","#FF9AD5","rgba(255,154,213,.30)"],["Pika","動画・音楽","#FF9C9C","rgba(255,156,156,.30)"],["Notion AI","資料・ノート・翻訳","#9DB8FF","rgba(157,184,255,.30)"],["Praktika","語学","#FFB38A","rgba(255,179,138,.30)"],["zeta","話し相手","#E8C39A","rgba(232,195,154,.30)"],["Grok Build","プログラミング","#7FE8D6","rgba(127,232,214,.30)"],["Grok","相談する","#7FE3FF","rgba(127,227,255,.30)"],["HappyWan","動画・音楽","#FF9C9C","rgba(255,156,156,.30)"],["レシピー","語学","#FFB38A","rgba(255,179,138,.30)"],["クラッシ AI","話し相手","#E8C39A","rgba(232,195,154,.30)"],["DeepSeek","相談する","#7FE3FF","rgba(127,227,255,.30)"],["Suno","動画・音楽","#FF9C9C","rgba(255,156,156,.30)"],["Duolingo","語学","#FFB38A","rgba(255,179,138,.30)"],["オズチャット","話し相手","#E8C39A","rgba(232,195,154,.30)"],["Meta AI","相談する","#7FE3FF","rgba(127,227,255,.30)"],["SELF","話し相手","#E8C39A","rgba(232,195,154,.30)"]];
 var P=900,TAU=Math.PI*2,TE=1850,T0=1200,TB=1150,AUTO=8200,RINGS=11,TILT=-.2,CT=Math.cos(TILT),ST=Math.sin(TILT),vw,vh,W,H,RX,RY,S,ZC,L,GAP,per,M,cards=[];
 function cl(x){return x<0?0:x>1?1:x}
@@ -81,6 +96,9 @@ function rnd(i){var x=Math.sin(i*12.9898+4.1)*43758.5453;return x-Math.floor(x)}
 function f3(x){return (Math.round(x*1000)/1000)}
 function prng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function size(){vw=window.innerWidth;vh=window.innerHeight;W=Math.round(Math.max(120,Math.min(160,vw*.36)));H=Math.round(W*.6);
+ // 最初の1枚の位置と大きさ：dumera-eye.js の camera(0) と同じ式（瞳の位置は素材の 622/1254, 594/1254）
+ var ew=el.clientWidth||vw,eh=el.clientHeight||vh,sp=Math.min(Math.max(1.05*ew,.515*eh),1.28*eh,1.32*ew);
+ el.style.setProperty('--es',sp.toFixed(2)+'px');el.style.setProperty('--ex',(ew*.5+sp*(.006-622/1254)).toFixed(2)+'px');el.style.setProperty('--ey',(eh*.492+sp*(.01-594/1254)).toFixed(2)+'px');
  RX=Math.max(200,Math.min(480,vw*.62));RY=Math.max(230,Math.min(420,vh*.4));S=Math.min(vw*.78,vh*.38);ZC=-S*.75;GAP=W*1.5;L=RINGS*GAP;
  el.style.setProperty('--iw',W+'px');el.style.setProperty('--ih',H+'px');el.style.setProperty('--iu',(W/140).toFixed(3))}
 function drawStars(){var cs=stars.querySelectorAll('canvas'),d=Math.min(2,window.devicePixelRatio||1),k,g,i,r=prng(11),n=Math.round(vw*vh/3300),x,y,rad,al,gr,m,tint,col;
@@ -137,7 +155,8 @@ function frame(now){
  var tr=now-t0,t=tr-TE,tp=t<0?0:t,T=2700,V=1.45,c=tp<T?V*(tp-tp*tp/(2*T)):V*T/2,k=ex<0?0:cl((now-ex)/480),ke=k*k*k,
   zN=P-70,zF=zN-L,fi=ss((t+200)/520),a=.6+.00018*Math.max(0,t-T0)+drag,Sx=S*(1+2.2*ke),zc=ZC+620*ke,i,o;
  c+=900*ke;
- if(eyeFx){eyeBox.style.opacity=f3(ss(tr/200));if(!eyeFx.render(tr/1000))eyeFx=null}
+ if(eyeFx){eyeBox.style.opacity=cut?1:f3(ss(tr/200));if(!eyeFx.render(tr/1000))eyeFx=null}
+ if(first){if(eyeFx){if(tr>(cut?60:240))rmFirst()}else if(!fAt)rmFirst();else{var fo=1-ss((tr-TE+300)/320);if(fo<=0)rmFirst();else first.style.opacity=f3(fo)}}
  stars.style.opacity=f3(ss((tr-1500)/300));
  stars.style.transform='scale('+f3(1+.34*(1-Math.pow(1-cl((tr-1050)/3400),3)))+')';
  stars.lastChild.style.opacity=f3(.55+.45*Math.sin(tr/520));
@@ -183,13 +202,15 @@ hint.addEventListener('click',go);
 function resize(){size();scene()}
 document.addEventListener('keydown',key);window.addEventListener('resize',resize);
 function start(fx){if(started||done){if(fx&&fx.destroy)fx.destroy();return}started=true;eyeFx=fx&&fx.enabled?fx:null;
+ // 最初の1枚がもう出きっていれば、同じ絵の目の演出にそのまま切り替える。出かけの途中なら、今までどおり 0.2 秒で重ねる
+ cut=false;try{cut=!!(eyeFx&&first&&fAt&&performance.now()-fAt>80&&+getComputedStyle(first,'::after').opacity<.01)}catch(e){}
  t0=performance.now()-(eyeFx?0:TE-300);el.setAttribute('data-eye',eyeFx?eyeFx.kind:'none');raf=requestAnimationFrame(frame)}
-function loadEye(){var to=setTimeout(function(){start(null)},EYE_WAIT);
- function ok(){var p;try{p=window.DumeraEye.create({container:eyeBox,assets:window.DUMERA_EYE_ASSETS||{eye:EYE_DIR+'eye.webp',nebula:EYE_DIR+'nebula.webp'},timeoutMs:EYE_WAIT,zIndex:1})}catch(e){clearTimeout(to);start(null);return}
+function loadEye(){var to=eyeTo;
+ function ok(){var p;try{p=window.DumeraEye.create({container:eyeBox,assets:window.DUMERA_EYE_ASSETS||{eye:IA.eye,nebula:IA.nebula},timeoutMs:EYE_WAIT,zIndex:1})}catch(e){clearTimeout(to);start(null);return}
   p.then(function(fx){clearTimeout(to);start(fx)},function(){clearTimeout(to);start(null)})}
  if(window.DumeraEye){ok();return}
- var sc=document.createElement('script');sc.src=EYE_DIR+'dumera-eye.js';sc.onload=function(){if(window.DumeraEye)ok();else{clearTimeout(to);start(null)}};sc.onerror=function(){clearTimeout(to);start(null)};document.head.appendChild(sc)}
-size();scene();build();loadEye();
+ var sc=document.createElement('script');sc.src=IA.js;sc.onload=function(){if(window.DumeraEye)ok();else{clearTimeout(to);start(null)}};sc.onerror=function(){clearTimeout(to);start(null)};document.head.appendChild(sc)}
+size();scene();build();if(first)eyeLt=setTimeout(eyeLoad,700);else eyeLoad();
 })();</script>
 <div class="wrap">
 
